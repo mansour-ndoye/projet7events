@@ -31,7 +31,7 @@ def create_documents(df):
 
         title = str(row.get("title", ""))
         description = str(row.get("description", ""))
-        longdescription = str(row.get("longdescription", ""))
+        longdescription = str(row.get("long_description", ""))
         conditions = str(row.get("conditions", ""))
         keywords = str(row.get("keywords", ""))
 
@@ -78,6 +78,7 @@ Date de fin :
             "department": department,
             "address": address,
             "category": str(row.get("category", "")),
+            "keywords": keywords,
         }
 
         documents.append(

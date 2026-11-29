@@ -1,172 +1,862 @@
-import os
+import re
+import unicodedata
 from pathlib import Path
-
-import httpx
-from dotenv import load_dotenv
+from datetime import datetime, date, timedelta
+from zoneinfo import ZoneInfo
 
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain_mistralai import ChatMistralAI
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 VECTORSTORE_DIR = Path("vectorstore/events_faiss")
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+TIMEZONE = ZoneInfo("Europe/Paris")
+
+
+def normalize_text(value):
+    """Met le texte en minuscules et retire les accents pour faciliter les recherches."""
+    text = str(value or "").lower()
+    return "".join(
+        char for char in unicodedata.normalize("NFD", text)
+        if unicodedata.category(char) != "Mn"
+    )
+
+
+def get_date_information():
+    """Récupère la date actuelle en heure française."""
+    now = datetime.now(TIMEZONE)
+
+    jours = [
+        "lundi", "mardi", "mercredi", "jeudi",
+        "vendredi", "samedi", "dimanche"
+    ]
+    mois = [
+        "janvier", "février", "mars", "avril",
+        "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"
+    ]
+
+    def format_date(value):
+        return (
+            f"{jours[value.weekday()]} {value.day} "
+            f"{mois[value.month - 1]} {value.year}"
+        )
+
+    tomorrow = now + timedelta(days=1)
+
+    return (
+        f"Aujourd'hui : {format_date(now)} "
+        f"(date ISO : {now.strftime('%Y-%m-%d')})\n"
+        f"Demain : {format_date(tomorrow)} "
+        f"(date ISO : {tomorrow.strftime('%Y-%m-%d')})"
+    )
 
 
 def load_vectorstore():
     """Charge la base vectorielle FAISS."""
+    if not VECTORSTORE_DIR.exists():
+        raise FileNotFoundError(
+            f"Base FAISS introuvable : {VECTORSTORE_DIR}. "
+            "Exécute d'abord : python -m scripts.build_vectorstore"
+        )
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL
-    )
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
 
-    vectorstore = FAISS.load_local(
+    return FAISS.load_local(
         str(VECTORSTORE_DIR),
         embeddings,
         allow_dangerous_deserialization=True
     )
 
-    return vectorstore
-
 
 def create_llm():
-    """Initialise Mistral."""
-
-    api_key = os.getenv("MISTRAL_API_KEY")
-
-    if not api_key:
-        raise ValueError("MISTRAL_API_KEY introuvable")
-
-    return ChatMistralAI(
-        model="ministral-3b-2512",
-        temperature=0.2,
-        max_tokens=300,
-        api_key=api_key
+    """Initialise le modèle de langage NVIDIA."""
+    return ChatNVIDIA(
+        model="nvidia/nemotron-3-ultra-550b-a55b",
+        temperature=0,
+        max_completion_tokens=400
     )
 
 
 def build_context(documents):
-    """Construit un contexte compact pour le RAG."""
+    """Construit un contexte structuré contenant tous les événements."""
 
     context_parts = []
 
-    for i, document in enumerate(documents, start=1):
+    for index, document in enumerate(documents, start=1):
+        metadata = document.metadata
 
-        title = document.metadata.get("title", "Titre inconnu")
-        date = document.metadata.get("date_begin", "Date inconnue")
-        city = document.metadata.get("city", "Ville inconnue")
-        address = document.metadata.get("address", "Adresse inconnue")
+        title = metadata.get("title", "Titre inconnu")
+        event_date = metadata.get("date_begin", "Date inconnue")
+        city = metadata.get("city", "Ville inconnue")
+        address = metadata.get("address", "Adresse inconnue")
 
-        # On limite volontairement le texte transmis au LLM.
-        description = document.page_content[:800]
+        description = (document.page_content or "").strip()[:400]
 
         context_parts.append(
-            f"""
-ÉVÉNEMENT {i}
+            f"""ÉVÉNEMENT {index}
 Titre : {title}
-Date : {date}
+Date : {event_date}
 Ville : {city}
 Adresse : {address}
-Informations : {description}
-""".strip()
+Informations : {description}"""
         )
 
     return "\n\n".join(context_parts)
 
 
-def ask_chatbot(question, vectorstore, llm):
-    """Recherche les événements puis génère la réponse."""
 
-    # Recherche sémantique
-    documents = vectorstore.similarity_search(
-        question,
-        k=10
+def get_next_week_range():
+    """Retourne les dates du lundi au dimanche de la semaine prochaine."""
+    today = datetime.now(TIMEZONE).date()
+    days_until_monday = 7 - today.weekday()
+
+    next_monday = today + timedelta(days=days_until_monday)
+    next_sunday = next_monday + timedelta(days=6)
+
+    return next_monday, next_sunday
+
+
+def parse_event_date(raw_date):
+    """Convertit une date d'événement en datetime avec fuseau horaire français."""
+    if not raw_date:
+        return None
+
+    try:
+        parsed = datetime.fromisoformat(str(raw_date).replace("Z", "+00:00"))
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=TIMEZONE)
+
+        return parsed.astimezone(TIMEZONE)
+    except (ValueError, TypeError):
+        return None
+
+
+def extract_requested_date(question):
+    """Reconnaît quelques formats de date courants dans une question française."""
+    text = normalize_text(question)
+
+    # Formats ISO : 2027-08-15
+    match = re.search(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b", text)
+    if match:
+        year, month, day = map(int, match.groups())
+        try:
+            return date(year, month, day)
+        except ValueError:
+            return None
+
+    # Formats français numériques : 15/08/2027 ou 15-08-2027
+    match = re.search(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b", text)
+
+    if match:
+        day, month, year = map(int, match.groups())
+        try:
+            return date(year, month, day)
+        except ValueError:
+            return None
+
+    # Formats français écrits : 15 août 2027
+    months = {
+        "janvier": 1, "fevrier": 2, "mars": 3, "avril": 4,
+        "mai": 5, "juin": 6, "juillet": 7, "aout": 8,
+        "septembre": 9, "octobre": 10, "novembre": 11,
+        "decembre": 12
+    }
+
+    match = re.search(
+        r"\b(\d{1,2})\s+"
+        r"(janvier|fevrier|mars|avril|mai|juin|juillet|aout|"
+        r"septembre|octobre|novembre|decembre)\s+"
+        r"(20\d{2})\b",
+        text
+    )
+    if match:
+        day = int(match.group(1))
+        month = months[match.group(2)]
+        year = int(match.group(3))
+        try:
+            return date(year, month, day)
+        except ValueError:
+            return None
+
+    return None
+
+def extract_date_range(query):
+    """Extrait une plage de dates en français."""
+
+    text = normalize_text(query.lower())
+
+    months = {
+        "janvier": 1,
+        "fevrier": 2,
+        "mars": 3,
+        "avril": 4,
+        "mai": 5,
+        "juin": 6,
+        "juillet": 7,
+        "aout": 8,
+        "septembre": 9,
+        "octobre": 10,
+        "novembre": 11,
+        "decembre": 12
+    }
+       # Détection du mois prochain
+    if "mois prochain" in text:
+        today = datetime.now(TIMEZONE).date()
+
+        if today.month == 12:
+            next_month = 1
+            next_year = today.year + 1
+        else:
+            next_month = today.month + 1
+            next_year = today.year
+
+        start_date = date(next_year, next_month, 1)
+
+        if next_month == 12:
+            end_date = date(next_year, 12, 31)
+        else:
+            end_date = date(next_year, next_month + 1, 1) - timedelta(days=1)
+
+        return start_date, end_date
+
+    # Détection d'un mois et d'une année :
+    # Exemple : "en octobre 2026"
+    month_pattern = (
+        r"\b(?:en\s+)?("
+        + "|".join(months.keys())
+        + r")\s+(20\d{2})\b"
     )
 
-    # Construction du contexte
+    month_match = re.search(month_pattern, text)
+
+    if month_match:
+        month_name, year = month_match.groups()
+        month_number = months[month_name]
+
+        try:
+            start_date = date(int(year), month_number, 1)
+
+            if month_number == 12:
+                end_date = date(int(year), 12, 31)
+            else:
+                end_date = date(int(year), month_number + 1, 1) - timedelta(days=1)
+
+            return start_date, end_date
+
+        except ValueError:
+            return None
+
+    # Détection d'une période entre deux dates :
+    # Exemple : "entre le 5 et le 10 octobre 2026"
+    pattern = (
+        r"\bentre le\s+(\d{1,2})(?:er)?"
+        r"(?:\s+([a-z]+))?"
+        r"\s+et le\s+(\d{1,2})(?:er)?"
+        r"\s+([a-z]+)\s+(20\d{2})\b"
+    )
+
+    match = re.search(pattern, text)
+
+    if not match:
+        return None
+
+    start_day, start_month_name, end_day, end_month_name, year = match.groups()
+
+    end_month = months.get(end_month_name)
+
+    start_month = (
+        months.get(start_month_name)
+        if start_month_name
+        else end_month
+    )
+
+    if not start_month or not end_month:
+        return None
+
+    try:
+        start_date = date(int(year), start_month, int(start_day))
+        end_date = date(int(year), end_month, int(end_day))
+
+        if start_date > end_date:
+            return None
+
+        return start_date, end_date
+
+    except ValueError:
+        return None
+
+
+def is_exposition(document):
+    """Vérifie qu'un événement contient une indication explicite d'exposition."""
+    metadata = document.metadata
+    title = normalize_text(metadata.get("title", ""))
+    content = normalize_text(document.page_content or "")
+    text = f"{title} {content}"
+
+    explicit_keywords = [
+        "exposition",
+        "expositions",
+        "expo ",
+        "expos ",
+        "exposition photographique",
+        "exposition artistique",
+        "visite libre de l'exposition",
+        "visite guidee de l'exposition",
+        "exposition temporaire"
+    ]
+
+    return any(keyword in text for keyword in explicit_keywords)
+
+
+def filter_events(question, documents):
+    """Filtre les événements selon la date, la période et le thème demandés."""
+
+    now = datetime.now(TIMEZONE)
+    question_text = normalize_text(question)
+
+    # Détection de la semaine prochaine
+    next_week_requested = "semaine prochaine" in question_text
+    next_week_range = get_next_week_range() if next_week_requested else None
+
+    # Détection des dates
+    requested_range = extract_date_range(question)
+    requested_date = (
+        None if requested_range else extract_requested_date(question)
+    )
+
+    year_match = re.search(r"\b(20\d{2})\b", question_text)
+    requested_year = int(year_match.group(1)) if year_match else None
+
+    # Définition des thèmes et de leurs mots-clés
+    theme_filters = {
+        "musique": {
+            "question": [
+                "musique", "musical", "musicaux", "musicale",
+                "musicales", "concert", "concerts", "recital"
+            ],
+            "event": [
+                "musique", "musical", "concert", "recital",
+                "lieder", "chant trad", "musique trad",
+                "chanson", "folk"
+            ]
+        },
+        "spectacle": {
+            "question": [
+                "spectacle", "spectacles", "theatre", "piece",
+                "representation", "comedie", "cirque"
+            ],
+            "event": [
+                "spectacle", "theatre", "piece de theatre",
+                "representation theatrale", "comedie", "cirque",
+                "marionnettes", "danse", "conte",
+                "lecture theatralisee", "performance artistique",
+                "one-man-show", "one woman show"
+            ]
+        },
+        "exposition": {
+            "question": ["exposition", "expositions", "expo", "expos"],
+            "event": ["exposition", "expo"]
+        },
+        "emploi": {
+            "question": ["emploi", "travail", "recrutement", "recruter"],
+            "event": [
+                "emploi", "recrutement", "recruter",
+                "offre d emploi", "recherche d emploi"
+            ]
+        },
+        "formation": {
+            "question": ["formation", "formations", "se former"],
+            "event": [
+                "formation", "formations", "apprentissage",
+                "formation professionnelle"
+            ]
+        },
+        "patrimoine": {
+            "question": ["patrimoine", "historique", "monument"],
+            "event": [
+                "patrimoine", "historique", "monument",
+                "chateau", "abbaye", "eglise", "musee"
+            ]
+        },
+        "visite": {
+            "question": ["visite", "visites", "visiter"],
+            "event": [
+                "visite", "visites", "visite guidee",
+                "visite libre", "parcours de visite"
+            ]
+        },
+        "jeune_public": {
+            "question": [
+                "jeune enfant", "jeunes enfants", "petite enfance",
+                "tout petit", "tout-petit", "famille", "familial"
+            ],
+            "event": [
+                "jeune public", "petite enfance", "enfant",
+                "enfants", "tout petit", "famille", "familial"
+            ]
+        }
+    }
+
+    # Identification du thème demandé
+    requested_theme = None
+
+    for theme, rules in theme_filters.items():
+        if any(term in question_text for term in rules["question"]):
+            requested_theme = theme
+            break
+
+    filtered = []
+
+    for document in documents:
+        metadata = document.metadata
+
+        # Vérification de la date de l'événement
+        event_date = parse_event_date(metadata.get("date_begin"))
+
+        if event_date is None:
+            continue
+
+        event_day = event_date.date()
+
+        # Filtrage par période
+        if requested_range:
+            start_date, end_date = requested_range
+
+            if not (start_date <= event_day <= end_date):
+                continue
+
+        # Filtrage par date précise
+        if requested_date and event_day != requested_date:
+            continue
+
+        # Filtrage par année
+        if requested_year and event_day.year != requested_year:
+            continue
+
+        # Filtrage de la semaine prochaine
+        if next_week_requested:
+            next_monday, next_sunday = next_week_range
+
+            if not (next_monday <= event_day <= next_sunday):
+                continue
+
+        # Exclusion des événements passés par défaut
+        if not requested_range and not requested_date and not requested_year:
+            if event_date < now:
+                continue
+
+        # Préparation du texte à analyser
+        title = normalize_text(metadata.get("title", ""))
+        category = normalize_text(metadata.get("category", ""))
+        keywords = normalize_text(metadata.get("keywords", ""))
+
+        event_text = f"{title} {category} {keywords}"
+
+        # Filtrage selon le thème demandé
+        if requested_theme:
+            if requested_theme == "exposition":
+                if not is_exposition(document):
+                    continue
+
+            else:
+                event_keywords = theme_filters[requested_theme]["event"]
+
+                if not any(
+                    keyword in event_text
+                    for keyword in event_keywords
+                ):
+                    continue
+
+        filtered.append(document)
+
+    return filtered
+
+
+def remove_duplicate_events(documents):
+    """Supprime les doublons à partir de l'UID ou du titre, de la date et de la ville."""
+    unique_documents = []
+    seen = set()
+
+    for document in documents:
+        metadata = document.metadata
+        uid = metadata.get("uid")
+
+        if uid:
+            key = ("uid", str(uid))
+        else:
+            key = (
+                normalize_text(metadata.get("title", "")),
+                str(metadata.get("date_begin", "")).strip(),
+                normalize_text(metadata.get("city", ""))
+            )
+
+        if key not in seen:
+            seen.add(key)
+            unique_documents.append(document)
+
+    return unique_documents
+
+def search_by_city(question, vectorstore):
+    """Récupère uniquement les événements de la ville demandée."""
+
+    if not hasattr(vectorstore, "docstore"):
+        return None
+
+    if not hasattr(vectorstore.docstore, "_dict"):
+        return None
+
+    question_normalized = normalize_text(question)
+
+    cities = {
+        str(doc.metadata.get("city", "")).strip()
+        for doc in vectorstore.docstore._dict.values()
+        if doc.metadata.get("city")
+    }
+
+    matching_city = None
+
+    # Recherche de la ville exacte dans la question
+    for city in sorted(cities, key=len, reverse=True):
+        city_normalized = normalize_text(city)
+
+        pattern = r"(?<!\w)" + re.escape(city_normalized) + r"(?!\w)"
+
+        if re.search(pattern, question_normalized):
+            matching_city = city
+            break
+
+    print(f"Ville détectée : {matching_city}")
+
+    if not matching_city:
+        return None
+
+    # Récupération uniquement des événements de cette ville
+    documents = [
+        doc
+        for doc in vectorstore.docstore._dict.values()
+        if normalize_text(doc.metadata.get("city", "")) == normalize_text(matching_city)
+    ]
+
+    print(f"Événements récupérés pour {matching_city} : {len(documents)}")
+
+    return documents
+
+
+def ask_chatbot(question, vectorstore, llm):
+    """Recherche les événements et génère une réponse fiable."""
+
+    question_text = normalize_text(question)
+
+    # Détection des critères temporels
+    year_requested = bool(re.search(r"\b20\d{2}\b", question_text))
+
+    requested_range = extract_date_range(question)
+
+    requested_date = (
+        None if requested_range else extract_requested_date(question)
+    )
+
+    next_week_requested = "semaine prochaine" in question_text
+
+    # Détection des recherches thématiques ou temporelles
+    broad_filtered_search = (
+        year_requested
+        or requested_date is not None
+        or requested_range is not None
+        or next_week_requested
+        or "concert" in question_text
+        or "exposition" in question_text
+        or "expos" in question_text
+        or "spectacle" in question_text
+        or "theatre" in question_text
+    )
+
+    # --------------------------------------------------
+    # 1. RECHERCHE DES ÉVÉNEMENTS
+    # --------------------------------------------------
+
+    # Recherche géographique prioritaire
+    city_documents = search_by_city(question, vectorstore)
+
+    if city_documents is not None:
+        print(
+            f"Événements récupérés pour la ville : "
+            f"{len(city_documents)}"
+        )
+
+        documents = city_documents
+
+    else:
+        # Recherche vectorielle classique
+        index = getattr(vectorstore, "index", None)
+
+        k = (
+            index.ntotal
+            if broad_filtered_search and index is not None
+            else 50
+        )
+
+        documents = vectorstore.similarity_search(question, k=k)
+
+    print(f"Avant filtrage : {len(documents)}")
+
+    # --------------------------------------------------
+    # 2. FILTRAGE DES ÉVÉNEMENTS
+    # --------------------------------------------------
+    documents = filter_events(question, documents)
+
+    # Vérification de la pertinence du sujet pour les recherches par ville
+    if city_documents is not None:
+        generic_words = {
+            "quels", "quelles", "quel", "quelle", "sont", "est",
+            "les", "des", "du", "de", "la", "le", "un", "une",
+            "a", "au", "aux", "en", "dans", "pour", "sur",
+            "proposes", "propose", "organises", "organise",
+            "trouver", "cherche", "chercher",
+            "evenement", "evenements", "ville"
+        }
+
+        known_themes = {
+            "musique", "musical", "musicaux", "musicale",
+            "concert", "concerts", "recital", "spectacle",
+            "spectacles", "theatre", "piece", "comedie",
+            "cirque", "exposition", "expositions", "expo",
+            "emploi", "travail", "recrutement", "recruter",
+            "formation", "formations", "patrimoine",
+            "historique", "monument", "visite", "visites",
+            "famille", "familial", "enfant", "enfants"
+        }
+
+        question_terms = set(
+            re.findall(r"\b[a-z0-9]+\b", question_text)
+        )
+
+        city_terms = set()
+        for document in city_documents:
+            city = normalize_text(
+                document.metadata.get("city", "")
+            )
+            city_terms.update(city.split())
+
+        specific_terms = question_terms - generic_words - city_terms
+
+        has_known_theme = any(
+            theme in question_terms for theme in known_themes
+        )
+
+        if specific_terms and not has_known_theme:
+            relevant_documents = []
+
+            for document in documents:
+                metadata = document.metadata
+
+                event_text = normalize_text(
+                    " ".join([
+                        str(metadata.get("title", "")),
+                        str(metadata.get("category", "")),
+                        str(metadata.get("keywords", "")),
+                        str(document.page_content)
+                    ])
+                )
+
+                if any(term in event_text for term in specific_terms):
+                    relevant_documents.append(document)
+
+            documents = relevant_documents
+
+    print(f"Après filtrage : {len(documents)}")
+
+    # --------------------------------------------------
+    # 3. SUPPRESSION DES DOUBLONS
+    # --------------------------------------------------
+
+    documents = remove_duplicate_events(documents)
+
+    print(f"Après suppression des doublons : {len(documents)}")
+
+    # Nombre total avant limitation
+    total_events = len(documents)
+
+    print(f"Nombre total d'événements trouvés : {total_events}")
+
+    # --------------------------------------------------
+    # 4. GESTION DES RECHERCHES SANS RÉSULTAT
+    # --------------------------------------------------
+
+    if not documents:
+
+        if requested_range:
+            start, end = requested_range
+
+            message = (
+                "Aucun événement n'est prévu entre le "
+                f"{start.strftime('%d/%m/%Y')} et le "
+                f"{end.strftime('%d/%m/%Y')}."
+            )
+
+        elif requested_date:
+            date_label = requested_date.strftime("%d/%m/%Y")
+
+            message = (
+                "Aucun événement n'est prévu à la date demandée : "
+                f"{date_label}."
+            )
+
+        elif next_week_requested:
+            start, end = get_next_week_range()
+
+            message = (
+                "Aucun événement correspondant n'a été trouvé entre "
+                f"le {start.strftime('%d/%m/%Y')} et le "
+                f"{end.strftime('%d/%m/%Y')}."
+            )
+
+        else:
+            message = (
+                "Je n'ai trouvé aucun événement correspondant "
+                "aux critères demandés dans les données disponibles."
+            )
+
+        return message, []
+
+    # --------------------------------------------------
+    # 5. LIMITATION À 10 ÉVÉNEMENTS
+    # --------------------------------------------------
+
+
+    events = []
+
+    for document in documents[:10]:
+
+        metadata = document.metadata
+
+        title = metadata.get("title", "Événement sans titre")
+        date_begin = metadata.get("date_begin", "")
+        city = metadata.get("city", "Ville non renseignée")
+        address = metadata.get("address", "")
+
+        events.append({
+            "title": title,
+            "date": date_begin,
+            "city": city,
+            "address": address
+        })
+
+    if not events:
+        return (
+            "Je n'ai trouvé aucun événement correspondant "
+            "aux critères demandés dans les données disponibles."
+        ), []
+
+    # --------------------------------------------------
+    # 6. CONSTRUCTION DE LA LISTE DES ÉVÉNEMENTS
+    # --------------------------------------------------
+
+    # --------------------------------------------------
+    # 7. GÉNÉRATION DE LA RÉPONSE
+    # --------------------------------------------------
+
+    # Construction du contexte et génération avec le LLM
     context = build_context(documents)
 
     prompt = f"""
-Tu es un assistant de recommandation d'événements culturels
-pour Puls-Events.
+    Tu es un assistant spécialisé dans les événements culturels.
 
-Réponds uniquement à partir du CONTEXTE fourni.
+    Date actuelle :
+    {get_date_information()}
 
-Règles :
-- N'invente aucune information.
-- Ne crée aucun événement qui n'existe pas dans le contexte.
-- Si les informations sont insuffisantes, dis-le.
-- Réponds en français.
-- Sois bref et clair.
-- Pour chaque recommandation, indique le titre, la date et la ville
-  lorsque ces informations sont disponibles.
+    Question de l'utilisateur :
+    {question}
 
-CONTEXTE :
-{context}
+    Événements disponibles dans la base :
+    {context}
 
-QUESTION :
-{question}
-"""
+    Consignes obligatoires :
+    1. Réponds en français.
+    2. Utilise uniquement les informations présentes dans le contexte.
+    3. N'invente aucun événement, aucune date, ville ou adresse.
+    4. Ne présente que les événements correspondant à la question.
+    . Ne répète aucun événement.
+    6. Si aucun événement ne correspond, indique-le clairement.
+    7. N'ajoute pas d'informations absentes du contexte.
+    8. Présente les événements de manière claire et concise.
+    """
 
-    try:
+    # Vérification de la connexion au LLM
+    # Génération de la réponse avec le LLM NVIDIA
+    response = llm.invoke(prompt)
 
-        response = llm.invoke(prompt)
+    answer = response.content.strip()
 
-        return response.content, documents
+    if not answer:
+        answer = (
+            f"{total_events} événement(s) trouvé(s), "
+            "mais le modèle n'a pas généré de réponse."
+        )
 
-    except httpx.HTTPStatusError as error:
+    return answer, documents
+    answer = (
+        f"{total_events} événement(s) trouvé(s).\n\n"
+        "Voici les événements proposés :\n\n"
+    )
 
-        if error.response.status_code == 429:
+    for i, event in enumerate(events, start=1):
 
-            print("\n❌ Mistral a atteint une limite de débit (429).")
-            print("Attends quelques instants puis réessaie.")
+        event_date = event["date"]
 
-            return None, documents
+        parsed_date = parse_event_date(event_date)
 
-        raise
+        if parsed_date:
+            event_date = parsed_date.strftime("%d/%m/%Y à %Hh%M")
 
+        answer += (
+            f"{i}. **{event['title']}**\n"
+            f"   - Date : {event_date}\n"
+            f"   - Ville : {event['city']}\n"
+        )
+
+        if event["address"] and event["address"].strip().lower() != event["city"].strip().lower():
+            answer += f"   - Adresse : {event['address']}\n"
+
+        answer += "\n"
+
+    return answer.strip(), documents
 
 def main():
-
-    load_dotenv()
-
     print("=== CHATBOT RAG PULS-EVENTS ===")
-
-    if not os.getenv("MISTRAL_API_KEY"):
-        print("❌ MISTRAL_API_KEY introuvable")
-        return
 
     print("Chargement de FAISS...")
     vectorstore = load_vectorstore()
 
-    print("Chargement de Mistral...")
+    print("Chargement du modèle NVIDIA...")
     llm = create_llm()
 
-    question = input(
-        "\nPosez votre question sur les événements : "
-    )
+    question = input("\nPosez votre question sur les événements : ")
 
-    answer, documents = ask_chatbot(
-        question,
-        vectorstore,
-        llm
-    )
+    answer, documents = ask_chatbot(question, vectorstore, llm)
 
-    if answer is not None:
-
-        print("\n=== RÉPONSE DU CHATBOT ===\n")
-        print(answer)
+    print("\n=== RÉPONSE DU CHATBOT ===\n")
+    print(answer)
 
     print("\n=== ÉVÉNEMENTS RÉCUPÉRÉS PAR FAISS ===\n")
 
-    for i, document in enumerate(documents, start=1):
-
-        print(
-            f"{i}. "
-            f"{document.metadata.get('title')} | "
-            f"{document.metadata.get('city')} | "
-            f"{document.metadata.get('date_begin')}"
-        )
+    if not documents:
+        print("Aucun événement récupéré.")
+    else:
+        for index, document in enumerate(documents, start=1):
+            metadata = document.metadata
+            print(
+                f"{index}. "
+                f"{metadata.get('title', 'Titre inconnu')} | "
+                f"{metadata.get('city', 'Ville inconnue')} | "
+                f"{metadata.get('date_begin', 'Date inconnue')}"
+            )
 
 
 if __name__ == "__main__":

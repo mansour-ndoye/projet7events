@@ -1,7 +1,6 @@
 ﻿from types import SimpleNamespace
 from unittest.mock import patch
 
-import httpx
 import pytest
 
 import scripts.rag_chatbot as rag
@@ -41,7 +40,7 @@ def test_ask_chatbot():
     class FakeVectorstore:
         def similarity_search(self, question, k):
             assert question == "Je cherche un concert à Tours"
-            assert k == 10
+            assert k == 50
             return [document]
 
     class FakeLLM:
@@ -69,10 +68,7 @@ def test_ask_chatbot_without_documents():
 
     class FakeLLM:
         def invoke(self, prompt):
-            assert "CONTEXTE :" in prompt
-            return SimpleNamespace(
-                content="Je ne dispose pas d'informations suffisantes."
-            )
+            pytest.fail("Le LLM ne doit pas être appelé sans document.")
 
     answer, documents = rag.ask_chatbot(
         "Que me proposes-tu ?",
@@ -80,11 +76,14 @@ def test_ask_chatbot_without_documents():
         FakeLLM()
     )
 
-    assert answer is not None
+    assert answer == (
+        "Je n'ai trouvé aucun événement correspondant "
+        "aux critères demandés dans les données disponibles."
+    )
     assert documents == []
 
 
-def test_ask_chatbot_mistral_rate_limit():
+def test_ask_chatbot_ollama_error():
     document = make_document()
 
     class FakeVectorstore:
@@ -93,66 +92,26 @@ def test_ask_chatbot_mistral_rate_limit():
 
     class FakeLLM:
         def invoke(self, prompt):
-            request = httpx.Request("POST", "https://api.mistral.ai")
-            response = httpx.Response(429, request=request)
-            raise httpx.HTTPStatusError(
-                "Limite de débit",
-                request=request,
-                response=response
-            )
+            raise RuntimeError("Erreur de connexion à Ollama")
 
-    answer, documents = rag.ask_chatbot(
-        "Concert à Tours",
-        FakeVectorstore(),
-        FakeLLM()
-    )
-
-    assert answer is None
-    assert documents == [document]
-
-
-def test_ask_chatbot_other_http_error():
-    class FakeVectorstore:
-        def similarity_search(self, question, k):
-            return []
-
-    class FakeLLM:
-        def invoke(self, prompt):
-            request = httpx.Request("POST", "https://api.mistral.ai")
-            response = httpx.Response(500, request=request)
-            raise httpx.HTTPStatusError(
-                "Erreur serveur",
-                request=request,
-                response=response
-            )
-
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(RuntimeError, match="Erreur de connexion à Ollama"):
         rag.ask_chatbot(
-            "Question de test",
+            "Concert à Tours",
             FakeVectorstore(),
             FakeLLM()
         )
 
 
-def test_create_llm_without_api_key(monkeypatch):
-    monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
-
-    with pytest.raises(ValueError, match="MISTRAL_API_KEY"):
+def test_create_llm():
+    with patch.object(rag, "ChatNVIDIA") as mock_llm:
         rag.create_llm()
 
+        mock_llm.assert_called_once_with(
+            model="nvidia/nemotron-3-ultra-550b-a55b",
+            temperature=0,
+            max_completion_tokens=400
+        )
 
-def test_create_llm_with_api_key(monkeypatch):
-    monkeypatch.setenv("MISTRAL_API_KEY", "cle-de-test")
-
-    with patch.object(rag, "ChatMistralAI") as mock_llm:
-        rag.create_llm()
-
-    mock_llm.assert_called_once_with(
-        model="ministral-3b-2512",
-        temperature=0.2,
-        max_tokens=300,
-        api_key="cle-de-test"
-    )
 
 
 def test_load_vectorstore():

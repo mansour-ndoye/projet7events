@@ -1,0 +1,223 @@
+import csv
+from pathlib import Path
+
+from scripts.rag_chatbot import (
+    load_vectorstore,
+    create_llm,
+    ask_chatbot,
+    normalize_text,
+)
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+INPUT_FILE = ROOT_DIR / "tests" / "jeu_test_annote.csv"
+OUTPUT_FILE = ROOT_DIR / "tests" / "resultats_evaluation.csv"
+
+
+def split_values(value):
+    """Transforme une cellule CSV en liste de valeurs."""
+    if not value or not value.strip():
+        return []
+
+    return [
+        item.strip()
+        for item in value.replace(";", "|").split("|")
+        if item.strip()
+    ]
+
+
+def get_retrieved_documents(documents):
+    """Élimine les doublons en conservant un document par UID."""
+    unique = {}
+
+    for document in documents:
+        uid = str(document.metadata.get("uid", "")).strip()
+
+        if uid and uid not in unique:
+            unique[uid] = document
+
+    return list(unique.values())
+
+
+def calculate_relevance(expected_uids, retrieved_documents):
+    """Calcule précision, rappel et F1 à partir des UID."""
+
+    retrieved_uids = {
+        str(doc.metadata.get("uid", "")).strip()
+        for doc in retrieved_documents
+        if doc.metadata.get("uid")
+    }
+
+    expected_uids = set(expected_uids)
+
+    # Cas particulier : question pour laquelle aucun événement
+    # n'est attendu.
+    if not expected_uids:
+        score = 1.0 if not retrieved_uids else 0.0
+        return score, score, score
+
+    relevant = expected_uids.intersection(retrieved_uids)
+
+    precision = (
+        len(relevant) / len(retrieved_uids)
+        if retrieved_uids else 0.0
+    )
+
+    recall = len(relevant) / len(expected_uids)
+
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall else 0.0
+    )
+
+    return precision, recall, f1
+
+
+def calculate_faithfulness(answer, retrieved_documents, vectorstore):
+    """
+    Mesure indicative de cohérence avec les sources :
+    vérifie que les titres d'événements mentionnés dans la
+    réponse figurent parmi les documents récupérés.
+
+    Renvoie None si aucun titre n'est détecté.
+    """
+
+    retrieved_titles = {
+        normalize_text(str(doc.metadata.get("title", "")))
+        for doc in retrieved_documents
+        if doc.metadata.get("title")
+    }
+
+    try:
+        all_documents = vectorstore.docstore._dict.values()
+    except AttributeError:
+        return None
+
+    known_titles = {
+        normalize_text(str(doc.metadata.get("title", "")))
+        for doc in all_documents
+        if doc.metadata.get("title")
+    }
+
+    normalized_answer = normalize_text(answer)
+
+    mentioned_titles = {
+        title
+        for title in known_titles
+        if title and title in normalized_answer
+    }
+
+    # Aucun titre identifiable : mesure impossible.
+    if not mentioned_titles:
+        return None
+
+    supported_titles = mentioned_titles.intersection(retrieved_titles)
+
+    return len(supported_titles) / len(mentioned_titles)
+
+def main():
+    print("Chargement de la base vectorielle...")
+    vectorstore = load_vectorstore()
+
+    print("Chargement du modèle de langage...")
+    llm = create_llm()
+
+    print("Lecture du jeu de test...")
+    with open(INPUT_FILE, "r", encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
+        fieldnames = reader.fieldnames
+
+    if not rows:
+        print("Le jeu de test est vide.")
+        return
+
+    results = []
+
+    for index, row in enumerate(rows, start=1):
+        question = row["question"]
+
+        print(f"\nTest {index}/{len(rows)} : {question}")
+
+        try:
+            answer, documents = ask_chatbot(
+                question,
+                vectorstore,
+                llm
+            )
+
+            documents = get_retrieved_documents(documents)
+
+            expected_uids = split_values(
+                row.get("expected_event_uids", "")
+            )
+
+            precision, recall, f1 = calculate_relevance(
+                expected_uids,
+                documents
+            )
+
+            faithfulness = calculate_faithfulness(
+                answer,
+                documents,
+                vectorstore
+            )
+
+            retrieved_titles = [
+                str(doc.metadata.get("title", "Titre inconnu"))
+                for doc in documents
+            ]
+
+            row["actual_answer"] = answer
+            row["retrieved_event_titles"] = " | ".join(retrieved_titles)
+            row["relevance_score"] = round(f1, 3)
+
+            row["faithfulness_score"] = (
+                round(faithfulness, 3)
+                if faithfulness is not None
+                else ""
+            )
+
+            row["comments"] = (
+                f"Précision={precision:.3f} ; "
+                f"Rappel={recall:.3f} ; "
+                f"F1={f1:.3f}"
+            )
+
+            if faithfulness is None:
+                row["comments"] += (
+                    " ; Fidélité non calculable automatiquement"
+                )
+
+            print(f"Précision : {precision:.3f}")
+            print(f"Rappel : {recall:.3f}")
+            print(f"F1 : {f1:.3f}")
+
+            if faithfulness is not None:
+                print(f"Fidélité indicative : {faithfulness:.3f}")
+            else:
+                print("Fidélité : non calculable automatiquement")
+
+        except Exception as error:
+            print(f"Erreur sur le test {row.get('test_id', index)} : {error}")
+
+            row["actual_answer"] = ""
+            row["retrieved_event_titles"] = ""
+            row["relevance_score"] = ""
+            row["faithfulness_score"] = ""
+            row["comments"] = f"Erreur : {error}"
+
+        results.append(row)
+
+    # Sauvegarde dans un nouveau fichier pour préserver le jeu original.
+    with open(OUTPUT_FILE, "w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(results)
+
+    print("\nÉvaluation terminée.")
+    print(f"Résultats enregistrés dans : {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()

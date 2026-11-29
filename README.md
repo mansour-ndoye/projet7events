@@ -1,300 +1,246 @@
-# Puls-Events — Assistant de recommandation d'événements culturels
+Puls-Events — Chatbot de recommandation d'événements culturels
 
-## 1. Présentation du projet
+1. Présentation du projet
 
-Puls-Events est un assistant conversationnel qui aide les utilisateurs à découvrir des événements culturels à venir, notamment dans la ville de Tours et le département d'Indre-et-Loire.
+Puls-Events est un chatbot intelligent permettant de rechercher des événements culturels en Indre-et-Loire à partir de questions formulées en langage naturel.
 
-Le projet repose sur une architecture **RAG (Retrieval-Augmented Generation)** qui combine la recherche d'informations dans une base documentaire et la génération de réponses par un modèle de langage.
+Le projet repose sur une architecture RAG (Retrieval-Augmented Generation) qui combine :
 
-L'objectif est de fournir des réponses contextualisées à partir des données d'événements collectées et indexées.
+Une collecte de données provenant de l'API OpenAgenda.
 
-## 2. Technologies utilisées
+Un traitement et un nettoyage des événements.
 
-- **Python** : développement du projet.
-- **OpenAgenda / OpenDataSoft** : source des événements culturels.
-- **Pandas** : nettoyage et préparation des données.
-- **Sentence Transformers** : génération des embeddings.
-- **FAISS** : recherche vectorielle par similarité.
-- **LangChain** : orchestration du pipeline RAG.
-- **Mistral AI** : génération des réponses.
-- **FastAPI** : création de l'API REST.
-- **Docker** : conteneurisation de l'application.
-- **Pytest** : tests automatisés.
+Une recherche sémantique avec FAISS.
 
-## 3. Architecture du système RAG
+Un modèle de langage NVIDIA pour générer les réponses.
 
-Le fonctionnement du projet se déroule en plusieurs étapes :
+L'objectif est de proposer des événements pertinents en fonction de la ville, de la date et du thème recherchés.
 
-1. **Collecte des données** : récupération des événements depuis OpenAgenda / OpenDataSoft.
-2. **Prétraitement** : nettoyage des textes, suppression des événements incomplets et filtrage géographique et temporel.
-3. **Transformation documentaire** : conversion des événements en documents exploitables par LangChain.
-4. **Découpage** : segmentation des documents avec des chunks de 600 caractères et un chevauchement de 100 caractères.
-5. **Vectorisation** : création des embeddings avec `sentence-transformers/all-MiniLM-L6-v2`.
-6. **Indexation** : stockage des vecteurs dans FAISS.
-7. **Recherche** : récupération des 10 documents les plus similaires à la question.
-8. **Génération** : transmission du contexte récupéré à Mistral pour produire une réponse.
+2. Fonctionnalités
 
-### Schéma simplifié
+Recherche d'événements par ville.
 
-```text
-OpenAgenda / OpenDataSoft
-          |
-          v
-   Collecte des événements
-          |
-          v
-    Nettoyage des données
-          |
-          v
-   Documents LangChain
-          |
-          v
-     Découpage en chunks
-          |
-          v
-  Embeddings Sentence Transformers
-          |
-          v
-       Index FAISS
-          |
-          v
-Question utilisateur
-          |
-          v
- Recherche vectorielle (Top 10)
-          |
-          v
- Contexte documentaire récupéré
-          |
-          v
-       Modèle Mistral
-          |
-          v
-    Réponse contextualisée
-```
+Recherche par thématique : musique, spectacles, expositions, emploi, formation, patrimoine, visites et jeune public.
 
-## 4. Structure du dépôt
+Filtrage par date et période.
 
-```text
+Suppression des événements en double.
+
+Génération de réponses en français avec NVIDIA.
+
+API REST développée avec FastAPI.
+
+Évaluation du système sur un jeu de 20 questions annotées.
+
+3. Technologies utilisées
+
+Composant
+
+Technologie
+
+Langage
+
+Python
+
+Collecte des données
+
+API OpenAgenda
+
+Traitement des données
+
+Pandas
+
+Embeddings
+
+Sentence Transformers
+
+Modèle d'embeddings
+
+all-MiniLM-L6-v2
+
+Base vectorielle
+
+FAISS
+
+Orchestration RAG
+
+LangChain
+
+Modèle de langage
+
+NVIDIA Nemotron 3 Ultra
+
+API
+
+FastAPI
+
+Tests
+
+Pytest
+
+Conteneurisation
+
+Docker
+
+4. Architecture du projet
+
 projet7events/
 │
 ├── data/
 │   ├── events_raw.json
+│   ├── events_raw_backup.json
 │   └── events_clean.csv
 │
 ├── scripts/
 │   ├── fetch_events.py
 │   ├── preprocess_events.py
 │   ├── build_vectorstore.py
+│   ├── create_evaluation_dataset.py
 │   ├── search_vectorstore.py
-│   └── rag_chatbot.py
+│   ├── rag_chatbot.py
+│   └── evaluate_chatbot.py
 │
 ├── tests/
+│   ├── jeu_test_annote.csv
+│   ├── resultats_evaluation.csv
 │   ├── test_api.py
-│   ├── test_environment.py
-│   ├── test_preprocess_events.py
 │   └── test_rag_chatbot.py
 │
+├── vectorstore/
+│   └── events_faiss/
+│
 ├── api.py
-├── mistral_manual.py
 ├── requirements.txt
 ├── Dockerfile
 ├── .dockerignore
 ├── .gitignore
 └── README.md
-```
 
-Le répertoire `vectorstore/events_faiss` est généré localement lors de la construction de l'index et n'est pas versionné sur GitHub.
+5. Installation
 
-## 5. Installation
+Cloner le dépôt :
 
-### Prérequis
-
-- Python 3.11 recommandé
-- pip
-- Git
-- Une connexion Internet
-- Une clé API Mistral
-
-### Cloner le dépôt
-
-```bash
 git clone https://github.com/mansour-ndoye/projet7events.git
 cd projet7events
-```
 
-### Créer un environnement virtuel
+Créer un environnement virtuel :
 
-Sous Windows PowerShell :
-
-```powershell
 python -m venv .venv
+
+Activer l'environnement sous Windows :
+
 .venv\Scripts\Activate.ps1
-```
 
-### Installer les dépendances
+Installer les dépendances :
 
-```powershell
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
 
-## 6. Configuration de la clé API Mistral
+6. Configuration
 
-Créer un fichier `.env` à la racine du projet.
+Créer un fichier .env à la racine du projet :
 
-Y ajouter :
+NVIDIA_API_KEY=VOTRE_CLE_API_NVIDIA
 
-```text
-MISTRAL_API_KEY=VOTRE_CLE_API_MISTRAL
-```
+Remplacer VOTRE_CLE_API_NVIDIA par une clé personnelle valide.
 
-Remplacer la valeur par votre propre clé API.
+Ne jamais publier ce fichier ni partager sa clé API. Le fichier .env doit rester exclu du dépôt Git.
 
-**Important :** ne jamais publier le fichier `.env` sur GitHub. Il est exclu du dépôt grâce au `.gitignore`.
+7. Exécution du pipeline de données
 
-## 7. Préparation des données et construction de l'index
+Collecter les événements :
 
-Les données sont disponibles dans le dossier `data/`.
+python -m scripts.fetch_events
 
-Pour récupérer de nouveaux événements :
+Nettoyer les données :
 
-```powershell
-python scripts/fetch_events.py
-```
+python -m scripts.preprocess_events
 
-Pour nettoyer et filtrer les événements :
+Construire l'index vectoriel FAISS :
 
-```powershell
-python scripts/preprocess_events.py
-```
+python -m scripts.build_vectorstore
 
-Pour construire la base vectorielle FAISS :
+Ces étapes permettent de récupérer les événements, de les nettoyer et de préparer la base utilisée par le chatbot.
 
-```powershell
-python scripts/build_vectorstore.py
-```
+8. Lancer le chatbot
 
-L'index est sauvegardé dans :
+Depuis la racine du projet :
 
-```text
-vectorstore/events_faiss/
-```
+python -m scripts.rag_chatbot
 
-La première exécution peut télécharger le modèle d'embeddings depuis Hugging Face.
+Exemple de question :
 
-## 8. Lancement de l'API REST
+Quels événements musicaux sont prévus à Tours ?
 
-Après avoir configuré la clé Mistral et construit l'index FAISS :
+Le chatbot recherche les événements correspondants dans FAISS, applique les filtres nécessaires et utilise NVIDIA Nemotron pour générer une réponse en langage naturel.
 
-```powershell
-uvicorn api:app --host 127.0.0.1 --port 8000
-```
+9. Lancer l'API FastAPI
 
-L'API est accessible à l'adresse :
+Démarrer le serveur :
 
-http://127.0.0.1:8000
+python -m uvicorn api:app --reload
 
-La documentation interactive Swagger est disponible ici :
+Documentation interactive :
 
 http://127.0.0.1:8000/docs
 
-### Endpoints disponibles
+L'API expose notamment un endpoint /ask permettant d'interroger le chatbot.
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Vérification du fonctionnement de l'API |
-| POST | `/ask` | Interrogation du chatbot |
-| POST | `/rebuild` | Reconstruction de l'index FAISS |
+10. Tests et évaluation
 
-### Exemple de requête au chatbot
+Lancer les tests automatisés :
 
-```json
-{
-  "question": "Je cherche un concert à Tours"
-}
-```
+python -m pytest -q
 
-Exemple de réponse :
+Résultat obtenu lors de la dernière exécution :
 
-```json
-{
-  "question": "Je cherche un concert à Tours",
-  "answer": "Voici les événements correspondant à votre recherche...",
-  "sources": [
-    {
-      "title": "Exemple d'événement",
-      "city": "Tours",
-      "date_begin": "2026-12-15",
-      "address": "Tours"
-    }
-  ]
-}
-```
+23 passed, 2 warnings
 
-Les valeurs ci-dessus illustrent le format de réponse ; les événements retournés dépendent des données indexées.
+Le projet comprend également un jeu de 20 questions annotées permettant d'évaluer la pertinence des événements retrouvés.
 
-## 9. Tests automatisés
+Lancer l'évaluation :
 
-Le projet dispose de tests unitaires avec Pytest.
+python -m scripts.evaluate_chatbot
 
-Pour exécuter tous les tests :
+Les résultats sont enregistrés dans :
 
-```powershell
-python -m pytest -v
-```
+tests/resultats_evaluation.csv
 
-Les tests couvrent :
+Les indicateurs utilisés comprennent notamment la précision, le rappel et le score F1. La mesure automatique de fidélité disponible reste un indicateur simplifié et ne constitue pas une évaluation complète de la fidélité des réponses générées.
 
-- les endpoints de l'API REST ;
-- l'environnement et les dépendances ;
-- le nettoyage et le filtrage des événements ;
-- la construction du contexte RAG ;
-- la recherche documentaire ;
-- la gestion des erreurs de l'API Mistral ;
-- le chargement du modèle et de l'index vectoriel.
-
-**Résultat obtenu lors de la validation du projet : 25 tests réussis sur 25.**
-
-Deux avertissements de dépréciation ont été observés, sans échec de test.
-
-## 10. Exécution avec Docker
-
-Après avoir installé Docker et construit l'index FAISS localement :
+11. Docker
 
 Construire l'image :
 
-```powershell
-docker build -t puls-events-api .
-```
+docker build -t puls-events .
 
-Lancer le conteneur :
+Lancer le conteneur depuis PowerShell :
 
-```powershell
-docker run --env-file .env -p 8000:8000 --name puls-events-container puls-events-api
-```
+docker run --env-file .env -p 8000:8000 -v "${PWD}/vectorstore:/app/vectorstore" puls-events
 
-L'API est alors accessible sur :
+L'API est ensuite accessible à l'adresse :
 
 http://localhost:8000/docs
 
-Le fichier `.env` est transmis au conteneur au démarrage et ne doit pas être intégré à l'image.
+12. Sources des données
 
-## 11. Limites et perspectives d'amélioration
+Les événements culturels sont collectés à partir de l'API OpenAgenda et filtrés sur le département d'Indre-et-Loire.
 
-Plusieurs axes peuvent améliorer le projet :
+Les données sont actualisées en exécutant le script de collecte.
 
-- améliorer la précision des recherches géographiques et temporelles ;
-- ajouter des filtres structurés par ville, date et catégorie ;
-- améliorer la fiabilité de l'affichage des dates ;
-- enrichir le jeu de test avec des évaluations humaines ;
-- ajouter une interface utilisateur dédiée ;
-- mettre en place une intégration continue avec GitHub Actions.
+13. Améliorations possibles
 
-## 12. Auteur et dépôt
+Étendre la couverture géographique à d'autres départements.
 
-**Projet :** Puls-Events
+Améliorer le rappel des recherches thématiques.
 
-**Dépôt GitHub :** https://github.com/mansour-ndoye/projet7events
+Renforcer l'évaluation automatique de la fidélité des réponses.
 
-**Description :** assistant conversationnel de recommandation d'événements culturels basé sur une architecture RAG.
+Ajouter une interface utilisateur dédiée.
+
+Améliorer la gestion des erreurs et des limites de l'API NVIDIA.
+
+14. Auteur
+
+Projet réalisé dans le cadre du parcours Data Scientist — Projet 7.
+
+Puls-Events : un assistant intelligent pour découvrir les événements culturels en Indre-et-Loire.

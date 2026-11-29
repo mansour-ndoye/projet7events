@@ -7,3 +7,6 @@ __pycache__/
 .env
 
 vectorstore/
+.ipynb_checkpoints/
+mlflow.db
+data/events_raw_backup.json

@@ -18,22 +18,27 @@ df["search_text"] = (
 
 tests = []
 
-def add_test(category, question, mask, criteria):
+def add_test(category, question, mask, criteria, allow_empty=False):
     matches = df[mask].sort_values("date_begin")
 
-    if matches.empty:
+    if matches.empty and not allow_empty:
         print(f"Non trouvé : {question}")
         return
 
-    # Un événement réel sert de référence pour ce test.
-    event = matches.iloc[0]
+    if matches.empty:
+        event_title = ""
+        event_uid = ""
+    else:
+        event = matches.iloc[0]
+        event_title = event["title"]
+        event_uid = event["uid"]
 
     tests.append({
         "test_id": f"T{len(tests) + 1:02d}",
         "category": category,
         "question": question,
-        "expected_event_titles": event["title"],
-        "expected_event_uids": event["uid"],
+        "expected_event_titles": event_title,
+        "expected_event_uids": event_uid,
         "expected_answer_criteria": criteria,
         "actual_answer": "",
         "retrieved_event_titles": "",
@@ -122,9 +127,9 @@ add_test(
         case=False,
         regex=False
     ),
-    "Le chatbot doit signaler qu'aucun événement correspondant n'est trouvé."
+    "Le chatbot doit signaler qu'aucun événement correspondant n'est trouvé.",
+    allow_empty=True
 )
-
 DESTINATION.parent.mkdir(parents=True, exist_ok=True)
 
 result = pd.DataFrame(tests)
