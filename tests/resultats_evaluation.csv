@@ -1,366 +1,289 @@
-﻿test_id,category,question,expected_event_titles,expected_event_uids,expected_answer_criteria,actual_answer,retrieved_event_titles,relevance_score,faithfulness_score,comments
-T01,Géographie,Quels événements sont proposés à Tours ?,Contes frisquets;Session trad/folk à danser;Session trad/folk à danser;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours,14031875;65585615;23509369;11241997;77507012;45920015;10728508,Retrouver les événements situés à Tours et restituer leurs titres.,"9 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Contes frisquets**
-   - Date : 03/02/2027 à 10h30
-   - Ville : Tours
-   - Adresse : 86 bis rue Georges Courteline 37000 Tours
-
-2. **Session trad/folk à danser**
-   - Date : 11/01/2027 à 20h15
-   - Ville : Tours
-   - Adresse : 54 Rue Blanqui, 37000 Tours
-
-3. **Trois petits pas**
-   - Date : 16/12/2026 à 10h30
-   - Ville : Tours
-   - Adresse : 19 rue du père goriot, 37100 Tours
-
-4. **Session trad/folk à danser**
-   - Date : 14/12/2026 à 20h15
-   - Ville : Tours
-   - Adresse : 54 Rue Blanqui, 37000 Tours
-
-5. **Apéro des randonneurs — Tours**
-   - Date : 11/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-6. **Apéro des randonneurs — Tours**
-   - Date : 08/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-7. **Apéro des randonneurs — Tours**
-   - Date : 04/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-8. **Exposition - Stanley Greene, le parti de la révolte**
-   - Date : 04/12/2026 à 14h00
-   - Ville : Tours
-   - Adresse : 25 Avenue André Malraux, 37000 Tours, France
-
-9. **Apéro des randonneurs — Tours**
-   - Date : 01/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France","Contes frisquets | Session trad/folk à danser | Trois petits pas | Session trad/folk à danser | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Exposition - Stanley Greene, le parti de la révolte | Apéro des randonneurs — Tours",0.875,1.0,Précision=0.778 ; Rappel=1.000 ; F1=0.875
-T02,Géographie,Quels événements sont proposés à Chinon ?,Apéro des randonneurs — Chinon;Apéro des randonneurs — Chinon;Apéro des randonneurs — Chinon,50015943;75480458;27477132,Retrouver les événements situés à Chinon et restituer leurs titres.,"4 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Apéro des randonneurs — Chinon**
-   - Date : 11/12/2026 à 19h00
-   - Ville : Chinon
-   - Adresse : Chinon, France
-
-2. **Apéro des randonneurs — Chinon**
-   - Date : 08/12/2026 à 19h00
-   - Ville : Chinon
-   - Adresse : Chinon, France
-
-3. **Apéro des randonneurs — Chinon**
-   - Date : 04/12/2026 à 19h00
-   - Ville : Chinon
-   - Adresse : Chinon, France
-
-4. **Apéro des randonneurs — Chinon**
-   - Date : 01/12/2026 à 19h00
-   - Ville : Chinon
-   - Adresse : Chinon, France",Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon,0.857,1.0,Précision=0.750 ; Rappel=1.000 ; F1=0.857
-T03,Géographie,Quels événements sont proposés à Amboise ?,Rando-resto — Blois;Rando-resto — Tours,6200497;75736957,Retrouver les événements situés à Amboise et restituer leurs titres.,"2 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Rando-resto — Blois**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Amboise
-   - Adresse : Amboise, Indre-et-Loire
-
-2. **Rando-resto — Tours**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Amboise
-   - Adresse : Amboise, Indre-et-Loire",Rando-resto — Blois | Rando-resto — Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T04,Géographie,Quels événements sont proposés à Joué-lès-Tours ?,Seule en scène à la Grange tourangelle;Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours,58238330;62152172;4194245;60674828,Retrouver les événements situés à Joué-lès-Tours et restituer leurs titres.,"4 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Seule en scène à la Grange tourangelle**
-   - Date : 03/07/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-2. **Concert jazz-pop dans une grange à Joué-lès-Tours**
-   - Date : 05/06/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-3. **Récital de lieder dans une grange tourangelle**
-   - Date : 17/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-4. **Concert pop intimiste dans une grange à Joué-lès-Tours**
-   - Date : 03/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours",Seule en scène à la Grange tourangelle | Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T05,Géographie,Quels événements sont proposés à Loches ?,Apéro des randonneurs — Loches;Apéro des randonneurs — Loches;Apéro des randonneurs — Loches;Apéro des randonneurs — Loches,88206860;34574234;25613057;78935301,Retrouver les événements situés à Loches et restituer leurs titres.,"4 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Apéro des randonneurs — Loches**
-   - Date : 11/12/2026 à 19h00
-   - Ville : Loches
-   - Adresse : Loches, France
-
-2. **Apéro des randonneurs — Loches**
-   - Date : 08/12/2026 à 19h00
-   - Ville : Loches
-   - Adresse : Loches, France
-
-3. **Apéro des randonneurs — Loches**
-   - Date : 04/12/2026 à 19h00
-   - Ville : Loches
-   - Adresse : Loches, France
-
-4. **Apéro des randonneurs — Loches**
-   - Date : 01/12/2026 à 19h00
-   - Ville : Loches
-   - Adresse : Loches, France",Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T06,Géographie,Quels événements sont proposés à Château-Renault ?,Rencontre d'échecs à Beer or not to beer,80658061,Retrouver un événement situé à Château-Renault et restituer son titre.,"1 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Rencontre d'échecs à Beer or not to beer**
-   - Date : 05/12/2026 à 15h00
-   - Ville : Château-Renault
-   - Adresse : 5 Rue du Petit Versailles, Château-Renault",Rencontre d'échecs à Beer or not to beer,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T07,Thématique,Quels événements concernent l'emploi ?,Venez rencontrer l'APAJH !,88506114,Identifier un événement associé au thème : emploi.,"1 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Venez rencontrer l'APAJH !**
-   - Date : 10/12/2026 à 09h00
-   - Ville : Beaulieu-lès-Loches
-   - Adresse : 37600 Beaulieu-lès-Loches",Venez rencontrer l'APAJH !,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T08,Thématique,Quels événements proposent du recrutement ?,Venez rencontrer l'APAJH !,88506114,Identifier un événement associé au thème : recrutement.,"1 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Venez rencontrer l'APAJH !**
-   - Date : 10/12/2026 à 09h00
-   - Ville : Beaulieu-lès-Loches
-   - Adresse : 37600 Beaulieu-lès-Loches",Venez rencontrer l'APAJH !,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T09,Thématique,Quels événements concernent la formation ?,Aucun événement identifié,,Identifier un événement associé au thème : formation.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement
-T10,Thématique,Quels événements sont liés à la musique ?,Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours;atelier chant trad;Session trad/folk à danser;Session trad/folk à danser;atelier chant trad,62152172;4194245;60674828;63354099;65585615;23509369;82981902,Identifier les événements associés au thème : musique.,"5 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Session trad/folk à danser**
-   - Date : 11/01/2027 à 20h15
-   - Ville : Tours
-   - Adresse : 54 Rue Blanqui, 37000 Tours
-
-2. **Session trad/folk à danser**
-   - Date : 14/12/2026 à 20h15
-   - Ville : Tours
-   - Adresse : 54 Rue Blanqui, 37000 Tours
-
-3. **Concert jazz-pop dans une grange à Joué-lès-Tours**
-   - Date : 05/06/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-4. **Récital de lieder dans une grange tourangelle**
-   - Date : 17/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-5. **Concert pop intimiste dans une grange à Joué-lès-Tours**
-   - Date : 03/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours",Session trad/folk à danser | Session trad/folk à danser | Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,0.833,1.0,Précision=1.000 ; Rappel=0.714 ; F1=0.833
-T11,Thématique,Quels événements permettent de découvrir le patrimoine ?,Aucun événement identifié,,Identifier un événement associé au thème : patrimoine.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement
-T12,Thématique,Quelles expositions sont proposées ?,"Exposition - Stanley Greene, le parti de la révolte",12832092,Identifier un événement associé au thème : exposition.,"1 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Exposition - Stanley Greene, le parti de la révolte**
-   - Date : 04/12/2026 à 14h00
-   - Ville : Tours
-   - Adresse : 25 Avenue André Malraux, 37000 Tours, France","Exposition - Stanley Greene, le parti de la révolte",1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T13,Thématique,Quelles visites peut-on découvrir ?,Aucun événement identifié,,Identifier un événement associé au thème : visite.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement
-T14,Thématique,Quels événements sont adaptés aux jeunes enfants ?,Contes frisquets;Contes frisquets;Cours toujours;Trois petits pas;Né.e de la dernière pluie,14031875;34659778;26643008;23781486;2878813,Identifier les événements adaptés aux jeunes enfants.,"7 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Trois petits pas**
-   - Date : 16/12/2026 à 10h30
-   - Ville : Tours
-   - Adresse : 19 rue du père goriot, 37100 Tours
-
-2. **Atelier danse tard/fol enfants/ados**
-   - Date : 12/01/2027 à 18h00
-   - Ville : Saint-Pierre-des-Corps
-   - Adresse : 15 Avenue de la République, 37700 Saint-Pierre-des-Corps
-
-3. **Atelier danse tard/fol enfants/ados**
-   - Date : 07/12/2026 à 18h00
-   - Ville : Saint-Pierre-des-Corps
-   - Adresse : 15 Avenue de la République, 37700 Saint-Pierre-des-Corps
-
-4. **Né.e de la dernière pluie**
-   - Date : 12/12/2026 à 15h00
-   - Ville : Larçay
-   - Adresse : All. des Ecoles, 37270 Larçay
-
-5. **Contes frisquets**
-   - Date : 22/01/2027 à 18h00
-   - Ville : Parçay-Meslay
-   - Adresse : 58 rue de la Mairie, 58 rue de la Mairie, 37210 Parçay-Meslay
-
-6. **Contes frisquets**
-   - Date : 03/02/2027 à 10h30
-   - Ville : Tours
-   - Adresse : 86 bis rue Georges Courteline 37000 Tours
-
-7. **Cours toujours**
-   - Date : 05/01/2027 à 10h30
-   - Ville : Yzeures-sur-Creuse
-   - Adresse : 37290 Yseure-sur-creuse",Trois petits pas | Atelier danse tard/fol enfants/ados | Atelier danse tard/fol enfants/ados | Né.e de la dernière pluie | Contes frisquets | Contes frisquets | Cours toujours,0.833,1.0,Précision=0.714 ; Rappel=1.000 ; F1=0.833
-T15,Date,Quels événements sont prévus en décembre 2026 ?,"Trois petits pas;Session trad/folk à danser;Rando-resto — Tours;Rando-resto — Châtellerault;Né.e de la dernière pluie;Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières;Apéro des randonneurs — Loches;Apéro des randonneurs — Chinon;Apéro des randonneurs — Tours;Venez rencontrer l'APAJH !;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Atelier danse tard/fol enfants/ados;atelier chant trad;Rando célibataires — Saint-Épain - Grottes troglodytes;Rencontre d'échecs à Beer or not to beer;Rando célibataires — Balade Louis Rimbault à Luynes;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Exposition - Stanley Greene, le parti de la révolte;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Le Réveil-maman;Professeurs en entreprise",23781486;23509369;16400067;65086523;2878813;3096271;88206860;50015943;11241997;88506114;34574234;77507012;75480458;60197246;82981902;1622764;80658061;71468938;25613057;45920015;34839035;12832092;78935301;10728508;27477132;53809715;61756489,Retrouver les événements datés de décembre 2026 et donner leurs dates.,"27 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Exposition - Stanley Greene, le parti de la révolte**
-   - Date : 04/12/2026 à 14h00
-   - Ville : Tours
-   - Adresse : 25 Avenue André Malraux, 37000 Tours, France
-
-2. **Professeurs en entreprise**
-   - Date : 01/12/2026 à 08h30
-   - Ville : Notre-Dame-d'Oé
-   - Adresse : 2 rue du Tertreau, 37390 NOTRE DAME D'OE
-
-3. **Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières**
-   - Date : 12/12/2026 à 09h30
-   - Ville : Sennevières
-   - Adresse : Sennevières, Indre-et-Loire
-
-4. **Apéro des randonneurs — Tours**
-   - Date : 11/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-5. **Apéro des randonneurs — Tours**
-   - Date : 08/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-6. **Apéro des randonneurs — Tours**
-   - Date : 04/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-7. **Apéro des randonneurs — Tours**
-   - Date : 01/12/2026 à 19h00
-   - Ville : Tours
-   - Adresse : Tours, France
-
-8. **Venez rencontrer l'APAJH !**
-   - Date : 10/12/2026 à 09h00
-   - Ville : Beaulieu-lès-Loches
-   - Adresse : 37600 Beaulieu-lès-Loches
-
-9. **Rando célibataires — Balade Louis Rimbault à Luynes**
-   - Date : 05/12/2026 à 09h30
-   - Ville : Luynes
-   - Adresse : Luynes, Indre-et-Loire
-
-10. **Apéro des randonneurs — Chinon**
-   - Date : 11/12/2026 à 19h00
-   - Ville : Chinon
-   - Adresse : Chinon, France","Exposition - Stanley Greene, le parti de la révolte | Professeurs en entreprise | Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Venez rencontrer l'APAJH ! | Rando célibataires — Balade Louis Rimbault à Luynes | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Atelier danse tard/fol enfants/ados | atelier chant trad | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Rando célibataires — Saint-Épain - Grottes troglodytes | Rencontre d'échecs à Beer or not to beer | Rando-resto — Tours | Rando-resto — Châtellerault | Trois petits pas | Le Réveil-maman | Né.e de la dernière pluie | Session trad/folk à danser",1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T16,Date,Quels événements sont prévus en janvier 2027 ?,atelier chant trad;Le grand bal des animaux;Contes frisquets;Atelier danse tard/fol enfants/ados;Session trad/folk à danser;Rando-resto — Blois;Rando-resto — Tours;Rando-resto — Loches;Rando-resto — Chinon;Cours toujours,63354099;2358242;34659778;60391081;65585615;6200497;75736957;62613290;96042795;26643008,Retrouver les événements datés de janvier 2027 et donner leurs dates.,"10 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Atelier danse tard/fol enfants/ados**
-   - Date : 12/01/2027 à 18h00
-   - Ville : Saint-Pierre-des-Corps
-   - Adresse : 15 Avenue de la République, 37700 Saint-Pierre-des-Corps
-
-2. **atelier chant trad**
-   - Date : 24/01/2027 à 16h00
-   - Ville : Saint-Pierre-des-Corps
-   - Adresse : Passage Chabrier, 37700 Saint Pierre-des-Corps
-
-3. **Le grand bal des animaux**
-   - Date : 24/01/2027 à 15h00
-   - Ville : Azay-sur-Cher
-   - Adresse : 4 Grande rue azay
-
-4. **Cours toujours**
-   - Date : 05/01/2027 à 10h30
-   - Ville : Yzeures-sur-Creuse
-   - Adresse : 37290 Yseure-sur-creuse
-
-5. **Contes frisquets**
-   - Date : 22/01/2027 à 18h00
-   - Ville : Parçay-Meslay
-   - Adresse : 58 rue de la Mairie, 58 rue de la Mairie, 37210 Parçay-Meslay
-
-6. **Rando-resto — Loches**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Saint-Hippolyte (Indre-et-Loire)
-   - Adresse : Saint-Hippolyte (Indre-et-Loire), Indre-et-Loire
-
-7. **Rando-resto — Blois**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Amboise
-   - Adresse : Amboise, Indre-et-Loire
-
-8. **Rando-resto — Tours**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Amboise
-   - Adresse : Amboise, Indre-et-Loire
-
-9. **Rando-resto — Chinon**
-   - Date : 10/01/2027 à 10h00
-   - Ville : Saint-Étienne-de-Chigny
-   - Adresse : Saint-Étienne-de-Chigny, Indre-et-Loire
-
-10. **Session trad/folk à danser**
-   - Date : 11/01/2027 à 20h15
-   - Ville : Tours
-   - Adresse : 54 Rue Blanqui, 37000 Tours",Atelier danse tard/fol enfants/ados | atelier chant trad | Le grand bal des animaux | Cours toujours | Contes frisquets | Rando-resto — Loches | Rando-resto — Blois | Rando-resto — Tours | Rando-resto — Chinon | Session trad/folk à danser,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T17,Date,Quels événements sont prévus en juillet 2027 ?,Seule en scène à la Grange tourangelle,58238330,Retrouver un événement daté de juillet 2027 et donner sa date.,"1 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Seule en scène à la Grange tourangelle**
-   - Date : 03/07/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours",Seule en scène à la Grange tourangelle,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T18,Recherche combinée,Quels événements musicaux sont organisés à Joué-lès-Tours ?,Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours,62152172;4194245;60674828,Trouver les événements musicaux dans la ville demandée.,"3 événement(s) trouvé(s).
-
-Voici les événements proposés :
-
-1. **Concert jazz-pop dans une grange à Joué-lès-Tours**
-   - Date : 05/06/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-2. **Récital de lieder dans une grange tourangelle**
-   - Date : 17/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours
-
-3. **Concert pop intimiste dans une grange à Joué-lès-Tours**
-   - Date : 03/04/2027 à 20h00
-   - Ville : Joué-lès-Tours
-   - Adresse : 37300 Joué-lès-Tours",Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000
-T19,Recherche combinée,Quels événements liés à l'emploi sont organisés à Chinon ?,Aucun événement identifié,,Trouver un événement lié à l'emploi à Chinon ou signaler l'absence de résultat.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement
-T20,Absence de résultat,Quels événements proposent une compétition de fusées intergalactiques à Tours ?,,,Le chatbot doit signaler qu'aucun événement correspondant n'est trouvé.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement
+﻿test_id,category,question,expected_event_titles,expected_event_uids,expected_answer_criteria,actual_answer,retrieved_event_titles,relevance_score,faithfulness_score,comments,answer_source
+T01,Géographie,Quels événements sont proposés à Tours ?,Contes frisquets;Session trad/folk à danser;Session trad/folk à danser;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours;Apéro des randonneurs — Tours,14031875;65585615;23509369;11241997;77507012;45920015;10728508,Retrouver les événements situés à Tours et restituer leurs titres.,"Voici les événements proposés à Tours à compter du 7 décembre 2026 :
+
+- **Apéro des randonneurs — Tours**  
+  Date : 2026-12-08 à 18:00 | Adresse : Tours, France  
+  Informations : Apéro entre randonneurs à Tours pour préparer une vraie sortie : itinéraires, niveau, covoiturage. Petit groupe (8 max). Inscription gratuite sur RandoDate.
+
+- **Apéro des randonneurs — Tours**  
+  Date : 2026-12-11 à 18:00 | Adresse : Tours, France  
+  Informations : Apéro entre randonneurs à Tours pour préparer une vraie sortie : itinéraires, niveau, covoiturage. Petit groupe (8 max). Inscription gratuite sur RandoDate.
+
+- **Session trad/folk à danser**  
+  Date : 2026-12-14 à 19:15 | Adresse : 54 Rue Blanqui, 37000 Tours  
+  Informations : Soirée conviviale de partage des musiques et danses trad/folk.
+
+- **Trois petits pas**  
+  Date : 2026-12-16 à 09:30 | Adresse : 19 rue du père goriot, 37100 Tours  
+  Informations : Spectacle de conte petite enfance.
+
+- **Session trad/folk à danser**  
+  Date : 2027-01-11 à 19:15 | Adresse : 54 Rue Blanqui, 37000 Tours  
+  Informations : Soirée conviviale de partage des musiques et danses trad/folk.
+
+- **Contes frisquets**  
+  Date : 2027-02-03 à 09:30 | Adresse : 86 bis rue Georges Courteline 37000 Tours  
+  Informations : Spectacle de conte jeune public.","Contes frisquets | Session trad/folk à danser | Trois petits pas | Session trad/folk à danser | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Exposition - Stanley Greene, le parti de la révolte | Apéro des randonneurs — Tours",0.875,1.0,Précision=0.778 ; Rappel=1.000 ; F1=0.875,LLM_NVIDIA
+T02,Géographie,Quels événements sont proposés à Chinon ?,Apéro des randonneurs — Chinon;Apéro des randonneurs — Chinon;Apéro des randonneurs — Chinon,50015943;75480458;27477132,Retrouver les événements situés à Chinon et restituer leurs titres.,"Voici les événements proposés à Chinon à compter d'aujourd'hui (lundi 7 décembre 2026) :
+
+* **Apéro des randonneurs — Chinon**  
+  Date : 8 décembre 2026 à 18h00  
+  Ville : Chinon, France
+
+* **Apéro des randonneurs — Chinon**  
+  Date : 11 décembre 2026 à 18h00  
+  Ville : Chinon, France",Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon,0.857,1.0,Précision=0.750 ; Rappel=1.000 ; F1=0.857,LLM_NVIDIA
+T03,Géographie,Quels événements sont proposés à Amboise ?,Rando-resto — Blois;Rando-resto — Tours,6200497;75736957,Retrouver les événements situés à Amboise et restituer leurs titres.,"Voici les événements proposés à Amboise :
+
+1. **Titre : Rando-resto — Blois**  
+   Date : 2027-01-10 09:00:00+00:00  
+   Ville : Amboise  
+   Adresse : Amboise, Indre-et-Loire  
+   Informations : Titre : Rando-resto — Blois  
+   Description : Rando facile en petit groupe, puis déjeuner ensemble au restaurant. 8 places : 4 femmes et 4 hommes. Inscription gratuite, chacun paie son repas.
+
+2. **Titre : Rando-resto — Tours**  
+   Date : 2027-01-10 09:00:00+00:00  
+   Ville : Amboise  
+   Adresse : Amboise, Indre-et-Loire  
+   Informations : Titre : Rando-resto — Tours  
+   Description : Rando facile en petit groupe, puis déjeuner ensemble au restaurant. 8 places : 4 femmes et 4 hommes. Inscription gratuite, chacun paie son repas.",Rando-resto — Blois | Rando-resto — Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T04,Géographie,Quels événements sont proposés à Joué-lès-Tours ?,Seule en scène à la Grange tourangelle;Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours,58238330;62152172;4194245;60674828,Retrouver les événements situés à Joué-lès-Tours et restituer leurs titres.,"Voici les événements proposés à Joué-lès-Tours, selon les informations disponibles :
+
+1. **Seule en scène à la Grange tourangelle**  
+   Date : 3 juillet 2027 à 18h00  
+   Adresse : 37300 Joué-lès-Tours  
+   Informations : Venez découvrir Mantine de la Tour dans *Entretien de Débauche*, un seul en scène captivant par la Cie de Broc et de Plume. Cette incroyable cocotte de la Belle Époque vous dévoile sa vie pleine de surprises et de gouaille québécoise. Accueilli dans notre belle grange, ancien chai, entourée d’un vaste jardin, l'ambiance promet d'être conviviale et accueillante, comme toujours chez Marc et Agnès.
+
+2. **Concert jazz-pop dans une grange à Joué-lès-Tours**  
+   Date : 5 juin 2027 à 18h00  
+   Adresse : 37300 Joué-lès-Tours  
+   Description : Rejoignez Delphine Maillard pour un concert de chanson française au cœur de la Grange tourangelle.
+
+3. **Récital de lieder dans une grange tourangelle**  
+   Date : 17 avril 2027 à 18h00  
+   Adresse : 37300 Joué-lès-Tours  
+   Description : Marc vous invite à découvrir un récital unique dans sa grange à Joué-lès-Tours. Plongez-vous dans l'univers romantique des Lieder de Clara Wieck-Schumann et Robert Schumann, avec une interaction…
+
+4. **Concert pop intimiste dans une grange à Joué-lès-Tours**  
+   Date : 3 avril 2027 à 18h00  
+   Adresse : 37300 Joué-lès-Tours  
+   Description : Julie Castaing vous invite à partager un moment de douceur dans notre grange tourangelle. Ses compositions pop mêlent intimité et mélodie, abordant l'amour, la nature et la féminité.",Seule en scène à la Grange tourangelle | Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T05,Géographie,Quels événements sont proposés à Loches ?,Apéro des randonneurs — Loches;Apéro des randonneurs — Loches;Apéro des randonneurs — Loches;Apéro des randonneurs — Loches,88206860;34574234;25613057;78935301,Retrouver les événements situés à Loches et restituer leurs titres.,"Voici les événements proposés à Loches :
+
+- Apéro des randonneurs — Loches (2026-12-11 à 18:00)  
+- Apéro des randonneurs — Loches (2026-12-08 à 18:00)  
+- Apéro des randonneurs — Loches (2026-12-04 à 18:00)  
+- Apéro des randonneurs — Loches (2026-12-01 à 18:00)",Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T06,Géographie,Quels événements sont proposés à Azay-sur-Cher ?,Le grand bal des animaux,2358242,Retrouver un événement situé à Azay-sur-Cher et restituer son titre.,"À Azay-sur-Cher, un événement est proposé :
+
+- **Titre :** Le grand bal des animaux  
+- **Date :** 24 janvier 2027 à 14h00  
+- **Adresse :** 4 Grande rue azay  
+- **Description :** Thierry Bénéteau & Julien Evain – tout public / famille à partir de 6 ans  
+
+*Aucun autre événement n'est répertorié pour Azay-sur-Cher dans la base de données fournie.*",Le grand bal des animaux,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T07,Thématique,Quels événements concernent l'emploi ?,Venez rencontrer l'APAJH !,88506114,Identifier un événement associé au thème : emploi.,"Voici l'événement concernant l'emploi disponible dans la base :
+
+**Venez rencontrer l'APAJH !**  
+Date : 2026-12-10 à 08:00:00  
+Ville : Beaulieu-lès-Loches  
+Adresse : 37600 Beaulieu-lès-Loches  
+Informations : Ne manquez pas l'opportunité de rencontrer l'APAJH et de découvrir le rôle essentiel des Accompagnants Éducatifs et Sociaux (AES) H/F au sein de leur structure.",Venez rencontrer l'APAJH !,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T08,Thématique,Quels événements proposent du recrutement ?,Venez rencontrer l'APAJH !,88506114,Identifier un événement associé au thème : recrutement.,"Aucun événement ne correspond à la recherche d'événements proposant du recrutement, les descriptions ne mentionnant pas de recrutement ou d'offres d'emploi.",Venez rencontrer l'APAJH !,1.0,,Précision=1.000 ; Rappel=1.000 ; F1=1.000 ; Fidélité non calculable automatiquement,LLM_NVIDIA
+T09,Thématique,Quels événements concernent la formation ?,Aucun événement identifié,,Identifier un événement associé au thème : formation.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,,,"Précision, rappel et F1 : non calculables (aucun événement attendu) ; Fidélité non calculable automatiquement",PYTHON_FALLBACK
+T10,Thématique,Quels événements sont liés à la musique ?,Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours;atelier chant trad;Session trad/folk à danser;Session trad/folk à danser;atelier chant trad,62152172;4194245;60674828;63354099;65585615;23509369;82981902,Identifier les événements associés au thème : musique.,"Voici les événements liés à la musique présents dans la base :
+
+- **Session trad/folk à danser**  
+  Date : 2027-01-11 19:15:00+00:00  
+  Ville : Tours  
+  Adresse : 54 Rue Blanqui, 37000 Tours  
+
+- **Session trad/folk à danser**  
+  Date : 2026-12-14 19:15:00+00:00  
+  Ville : Tours  
+  Adresse : 54 Rue Blanqui, 37000 Tours  
+
+- **Concert jazz-pop dans une grange à Joué-lès-Tours**  
+  Date : 2027-06-05 18:00:00+00:00  
+  Ville : Joué-lès-Tours  
+  Adresse : 37300 Joué-lès-Tours  
+
+- **Récital de lieder dans une grange tourangelle**  
+  Date : 2027-04-17 18:00:00+00:00  
+  Ville : Joué-lès-Tours  
+  Adresse : 37300 Joué-lès-Tours  
+
+- **Concert pop intimiste dans une grange à Joué-lès-Tours**  
+  Date : 2027-04-03 18:00:00+00:00  
+  Ville : Joué-lès-Tours  
+  Adresse : 37300 Joué-lès-Tours",Session trad/folk à danser | Session trad/folk à danser | Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,0.833,1.0,Précision=1.000 ; Rappel=0.714 ; F1=0.833,LLM_NVIDIA
+T11,Thématique,Quels événements permettent de découvrir le patrimoine ?,Aucun événement identifié,,Identifier un événement associé au thème : patrimoine.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,,,"Précision, rappel et F1 : non calculables (aucun événement attendu) ; Fidélité non calculable automatiquement",PYTHON_FALLBACK
+T12,Thématique,Quelles expositions sont proposées ?,"Exposition - Stanley Greene, le parti de la révolte",12832092,Identifier un événement associé au thème : exposition.,"Voici l'exposition proposée selon la base de données :
+
+- **Exposition - Stanley Greene, le parti de la révolte**
+  - Date : 2026-12-04 13:00:00+00:00
+  - Ville : Tours
+  - Adresse : 25 Avenue André Malraux, 37000 Tours, France
+  - Commissaires : Clara Bouveresse et Matthieu Rivallin
+  - Organisation : Jeu de Paume en collaboration avec la Médiathèque du patrimoine et de la photographie et, pour sa première étape, avec la Ville de Tours.","Exposition - Stanley Greene, le parti de la révolte",1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T13,Thématique,Quelles visites peut-on découvrir ?,Aucun événement identifié,,Identifier un événement associé au thème : visite.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,,,"Précision, rappel et F1 : non calculables (aucun événement attendu) ; Fidélité non calculable automatiquement",PYTHON_FALLBACK
+T14,Thématique,Quels événements sont adaptés aux jeunes enfants ?,Contes frisquets;Contes frisquets;Cours toujours;Trois petits pas;Né.e de la dernière pluie,14031875;34659778;26643008;23781486;2878813,Identifier les événements adaptés aux jeunes enfants.,"Voici les événements de la base qui sont explicitement adaptés aux jeunes enfants (cible ""petite enfance"" ou ""jeune public"") :
+
+1. **Trois petits pas**  
+   - Date : 16 décembre 2026 à 09h30  
+   - Ville : Tours  
+   - Adresse : 19 rue du père goriot, 37100 Tours  
+   - Type : Spectacle de conte petite enfance  
+   - Description : Séance privée, réservée aux enfants de la crèche. L'histoire suit un garçon tout petit et très curieux qui se promène, se perd et fait des rencontres qui le transforment sur les chemins du monde.
+
+2. **Né.e de la dernière pluie**  
+   - Date : 12 décembre 2026 à 14h00  
+   - Ville : Larçay  
+   - Adresse : All. des Ecoles, 37270 Larçay  
+   - Type : Tour de conte petite enfance  
+   - Description : Dédicacé aux plus petit.e.s et à leur famille. Organisé par l'association L'arche de petits loups, réservé aux familles adhérentes.
+
+3. **Contes frisquets**  
+   - Date : 22 janvier 2027 à 17h00  
+   - Ville : Parçay-Meslay  
+   - Adresse : 58 rue de la Mairie, 37210 Parçay-Meslay  
+   - Type : Spectacle de conte jeune public  
+   - Description : Histoires joyeuses et têtues sur les quatre frères (printemps, été, automne, hiver) et un petit oiseau qui chante malgré le froid, pour se réchauffer.
+
+4. **Contes frisquets**  
+   - Date : 3 février 2027 à 09h30  
+   - Ville : Tours  
+   - Adresse : 86 bis rue Georges Courteline 37000 Tours  
+   - Type : Spectacle de conte jeune public  
+   - Description : Même thématique que l'édition du 22 janvier (saisons, oiseau chanteur), présentée dans un autre lieu et à une heure différente.
+
+*Note : Les ateliers danse ""tard/fol enfants/ados"" (ÉVÉNEMENT 2 et 3) ciblent une plage large ""enfants/ados"" et ne précisent pas spécifiquement la tranche ""jeunes enfants"". Les autres événements ne mentionnent pas de public jeune dédié.*",Trois petits pas | Atelier danse tard/fol enfants/ados | Atelier danse tard/fol enfants/ados | Né.e de la dernière pluie | Contes frisquets | Contes frisquets | Cours toujours,0.833,1.0,Précision=0.714 ; Rappel=1.000 ; F1=0.833,LLM_NVIDIA
+T15,Date,Quels événements sont prévus en décembre 2026 ?,"Trois petits pas;Session trad/folk à danser;Rando-resto — Tours;Rando-resto — Châtellerault;Né.e de la dernière pluie;Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières;Apéro des randonneurs — Loches;Apéro des randonneurs — Chinon;Apéro des randonneurs — Tours;Venez rencontrer l'APAJH !;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Atelier danse tard/fol enfants/ados;atelier chant trad;Rando célibataires — Saint-Épain - Grottes troglodytes;Rencontre d'échecs à Beer or not to beer;Rando célibataires — Balade Louis Rimbault à Luynes;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Exposition - Stanley Greene, le parti de la révolte;Apéro des randonneurs — Loches;Apéro des randonneurs — Tours;Apéro des randonneurs — Chinon;Le Réveil-maman;Professeurs en entreprise",23781486;23509369;16400067;65086523;2878813;3096271;88206860;50015943;11241997;88506114;34574234;77507012;75480458;60197246;82981902;1622764;80658061;71468938;25613057;45920015;34839035;12832092;78935301;10728508;27477132;53809715;61756489,Retrouver les événements datés de décembre 2026 et donner leurs dates.,"Voici les événements prévus en décembre 2026, tels qu'ils apparaissent dans la base :
+
+1. **Exposition - Stanley Greene, le parti de la révolte**  
+   Date : 4 décembre 2026 à 13:00  
+   Ville : Tours  
+   Adresse : 25 Avenue André Malraux, 37000 Tours, France
+
+2. **Professeurs en entreprise**  
+   Date : 1 décembre 2026 à 07:30  
+   Ville : Notre-Dame-d'Oé  
+   Adresse : 2 rue du Tertreau, 37390 NOTRE DAME D'OE
+
+3. **Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières**  
+   Date : 12 décembre 2026 à 08:30  
+   Ville : Sennevières  
+   Adresse : Sennevières, Indre-et-Loire
+
+4. **Apéro des randonneurs — Tours**  
+   Date : 11 décembre 2026 à 18:00  
+   Ville : Tours  
+   Adresse : Tours, France
+
+5. **Apéro des randonneurs — Tours**  
+   Date : 8 décembre 2026 à 18:00  
+   Ville : Tours  
+   Adresse : Tours, France
+
+6. **Apéro des randonneurs — Tours**  
+   Date : 4 décembre 2026 à 18:00  
+   Ville : Tours  
+   Adresse : Tours, France
+
+7. **Apéro des randonneurs — Tours**  
+   Date : 1 décembre 2026 à 18:00  
+   Ville : Tours  
+   Adresse : Tours, France
+
+8. **Venez rencontrer l'APAJH !**  
+   Date : 10 décembre 2026 à 08:00  
+   Ville : Beaulieu-lès-Loches  
+   Adresse : 37600 Beaulieu-lès-Loches
+
+9. **Rando célibataires — Balade Louis Rimbault à Luynes**  
+   Date : 5 décembre 2026 à 08:30  
+   Ville : Luynes  
+   Adresse : Luynes, Indre-et-Loire
+
+10. **Apéro des randonneurs — Chinon**  
+    Date : 11 décembre 2026 à 18:00  
+    Ville : Chinon  
+    Adresse : Chinon, France","Exposition - Stanley Greene, le parti de la révolte | Professeurs en entreprise | Rando célibataires — La Forêt Domaniale de Loches depuis Sennevières | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Apéro des randonneurs — Tours | Venez rencontrer l'APAJH ! | Rando célibataires — Balade Louis Rimbault à Luynes | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Apéro des randonneurs — Chinon | Atelier danse tard/fol enfants/ados | atelier chant trad | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Apéro des randonneurs — Loches | Rando célibataires — Saint-Épain - Grottes troglodytes | Rencontre d'échecs à Beer or not to beer | Rando-resto — Tours | Rando-resto — Châtellerault | Trois petits pas | Le Réveil-maman | Né.e de la dernière pluie | Session trad/folk à danser",1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T16,Date,Quels événements sont prévus en janvier 2027 ?,atelier chant trad;Le grand bal des animaux;Contes frisquets;Atelier danse tard/fol enfants/ados;Session trad/folk à danser;Rando-resto — Blois;Rando-resto — Tours;Rando-resto — Loches;Rando-resto — Chinon;Cours toujours,63354099;2358242;34659778;60391081;65585615;6200497;75736957;62613290;96042795;26643008,Retrouver les événements datés de janvier 2027 et donner leurs dates.,"Voici les événements prévus en janvier 2027, selon la base de données :
+
+- **Cours toujours**  
+  Date : 5 janvier 2027 à 09:30  
+  Ville : Yzeures-sur-Creuse  
+  Adresse : 37290 Yseure-sur-creuse  
+
+- **Rando-resto — Loches**  
+  Date : 10 janvier 2027 à 09:00  
+  Ville : Saint-Hippolyte (Indre-et-Loire)  
+  Adresse : Saint-Hippolyte (Indre-et-Loire), Indre-et-Loire  
+
+- **Rando-resto — Blois**  
+  Date : 10 janvier 2027 à 09:00  
+  Ville : Amboise  
+  Adresse : Amboise, Indre-et-Loire  
+
+- **Rando-resto — Tours**  
+  Date : 10 janvier 2027 à 09:00  
+  Ville : Amboise  
+  Adresse : Amboise, Indre-et-Loire  
+
+- **Rando-resto — Chinon**  
+  Date : 10 janvier 2027 à 09:00  
+  Ville : Saint-Étienne-de-Chigny  
+  Adresse : Saint-Étienne-de-Chigny, Indre-et-Loire  
+
+- **Session trad/folk à danser**  
+  Date : 11 janvier 2027 à 19:15  
+  Ville : Tours  
+  Adresse : 54 Rue Blanqui, 37000 Tours  
+
+- **Atelier danse tard/fol enfants/ados**  
+  Date : 12 janvier 2027 à 17:00  
+  Ville : Saint-Pierre-des-Corps  
+  Adresse : 15 Avenue de la République, 37700 Saint-Pierre-des-Corps  
+
+- **Contes frisquets**  
+  Date : 22 janvier 2027 à 17:00  
+  Ville : Parçay-Meslay  
+  Adresse : 58 rue de la Mairie, 37210 Parçay-Meslay  
+
+- **atelier chant trad**  
+  Date : 24 janvier 2027 à 15:00  
+  Ville : Saint-Pierre-des-Corps  
+  Adresse : Passage Chabrier, 37700 Saint Pierre-des-Corps  
+
+- **Le grand bal des animaux**  
+  Date : 24 janvier 2027 à 14:00  
+  Ville : Azay-sur-Cher  
+  Adresse : 4 Grande rue azay  
+
+*Soit 10 événements au total, tous situés dans le département d'Indre-et-Loire.*",Atelier danse tard/fol enfants/ados | atelier chant trad | Le grand bal des animaux | Cours toujours | Contes frisquets | Rando-resto — Loches | Rando-resto — Blois | Rando-resto — Tours | Rando-resto — Chinon | Session trad/folk à danser,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T17,Date,Quels événements sont prévus en juillet 2027 ?,Seule en scène à la Grange tourangelle,58238330,Retrouver un événement daté de juillet 2027 et donner sa date.,"Voici l'événement prévu en juillet 2027 :
+
+- **Titre** : Seule en scène à la Grange tourangelle  
+- **Date** : 3 juillet 2027 à 18h00  
+- **Ville** : Joué-lès-Tours  
+- **Adresse** : 37300 Joué-lès-Tours  
+- **Mots-clés** : Hormur, Arts vivants, Seul en scène, Chez l'habitant, Tout public, Petit comité  
+
+*Aucun autre événement n'est répertorié dans la base pour le mois de juillet 2027.*",Seule en scène à la Grange tourangelle,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T18,Recherche combinée,Quels événements musicaux sont organisés à Joué-lès-Tours ?,Concert jazz-pop dans une grange à Joué-lès-Tours;Récital de lieder dans une grange tourangelle;Concert pop intimiste dans une grange à Joué-lès-Tours,62152172;4194245;60674828,Trouver les événements musicaux dans la ville demandée.,"Voici les événements musicaux organisés à Joué-lès-Tours :
+
+- **Concert jazz-pop dans une grange à Joué-lès-Tours**  
+  Date : 2027-06-05 à 18:00  
+  Adresse : 37300 Joué-lès-Tours
+
+- **Récital de lieder dans une grange tourangelle**  
+  Date : 2027-04-17 à 18:00  
+  Adresse : 37300 Joué-lès-Tours
+
+- **Concert pop intimiste dans une grange à Joué-lès-Tours**  
+  Date : 2027-04-03 à 18:00  
+  Adresse : 37300 Joué-lès-Tours",Concert jazz-pop dans une grange à Joué-lès-Tours | Récital de lieder dans une grange tourangelle | Concert pop intimiste dans une grange à Joué-lès-Tours,1.0,1.0,Précision=1.000 ; Rappel=1.000 ; F1=1.000,LLM_NVIDIA
+T19,Recherche combinée,Quels événements liés à l'emploi sont organisés à Chinon ?,Aucun événement identifié,,Trouver un événement lié à l'emploi à Chinon ou signaler l'absence de résultat.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,,,"Précision, rappel et F1 : non calculables (aucun événement attendu) ; Fidélité non calculable automatiquement",PYTHON_FALLBACK
+T20,Absence de résultat,Quels événements proposent une compétition de fusées intergalactiques à Tours ?,,,Le chatbot doit signaler qu'aucun événement correspondant n'est trouvé.,Je n'ai trouvé aucun événement correspondant aux critères demandés dans les données disponibles.,,,,"Précision, rappel et F1 : non calculables (aucun événement attendu) ; Fidélité non calculable automatiquement",PYTHON_FALLBACK

@@ -1,0 +1,6 @@
+﻿test_id,uid_attendus,contextes_lus,contextes_identifies,contextes_pertinents,uid_attendus_retrouves,precision_evenementielle,rappel_evenementiel,uid_hors_attendus,uid_manquants,contextes_non_identifies,correspondances_ambigues
+T01,7,9,9,7,7,0.778,1.0,2,0,0,0
+T02,3,4,4,3,3,0.75,1.0,1,0,0,0
+T03,2,2,2,2,2,1.0,1.0,0,0,0,0
+T04,4,4,4,4,4,1.0,1.0,0,0,0,0
+T05,4,4,4,4,4,1.0,1.0,0,0,0,0

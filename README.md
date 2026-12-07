@@ -1,361 +1,387 @@
-# Puls-Events — Chatbot intelligent de recommandation d'événements culturels
+# Puls-Events — Chatbot intelligent de recherche d’événements
 
 ## 1. Présentation du projet
 
-Puls-Events est un chatbot intelligent permettant de rechercher des événements culturels en Indre-et-Loire à partir de questions formulées en langage naturel.
+**Puls-Events** est un chatbot intelligent permettant de rechercher des événements culturels, festifs et associatifs à partir de questions formulées en langage naturel.
 
-L'objectif est de faciliter la découverte d'événements en fonction de plusieurs critères : ville, date, période et thématique.
+Le projet repose sur une architecture **RAG (Retrieval-Augmented Generation)**. Cette approche combine un moteur de recherche documentaire et un modèle de langage afin de produire des réponses contextualisées à partir d'une base de données d'événements.
 
-Le projet repose sur une architecture RAG (*Retrieval-Augmented Generation*), qui combine la recherche sémantique dans une base documentaire et la génération de réponses par un modèle de langage.
+Les événements sont collectés depuis l'API OpenAgenda, puis nettoyés, transformés en documents et indexés dans une base vectorielle FAISS.
 
-Le système s'appuie sur plusieurs composants :
+L'utilisateur peut ensuite interroger le chatbot pour trouver des événements selon différents critères, notamment :
 
-- L'API OpenAgenda pour la collecte des événements.
-- Python et Pandas pour le traitement des données.
-- Sentence Transformers pour la création des embeddings.
-- FAISS pour le stockage et la recherche vectorielle.
-- LangChain pour l'orchestration du processus RAG.
-- NVIDIA Nemotron pour la génération des réponses.
-- FastAPI pour exposer le chatbot sous forme d'API REST.
-- Docker pour la conteneurisation de l'application.
+- La ville ou la commune.
+- La période ou la date.
+- Le thème de l'événement.
+- La possibilité d'inclure les événements passés.
+
+L'objectif est de fournir des réponses pertinentes et fondées sur les informations disponibles dans la base documentaire, tout en limitant les informations inventées par le modèle de langage.
 
 ## 2. Fonctionnalités principales
 
-Puls-Events propose les fonctionnalités suivantes :
+Le projet comprend les fonctionnalités suivantes :
 
-- Recherche d'événements par ville.
-- Recherche par thématique : musique, spectacles, expositions, emploi, formation, patrimoine, visites et jeune public.
-- Filtrage par date et période.
-- Recherche sémantique à partir de questions en langage naturel.
-- Suppression des événements en double.
-- Gestion des événements passés et futurs selon les critères de recherche.
-- Génération de réponses en français avec NVIDIA Nemotron.
-- Exposition des fonctionnalités du chatbot via une API REST FastAPI.
-- Évaluation du système à partir d'un jeu de 20 questions annotées.
-- Évaluation RAG à l'aide des métriques Ragas.
+- **Collecte des événements** : récupération des événements depuis l'API OpenAgenda.
+- **Filtrage géographique et temporel** : sélection des événements selon les critères définis.
+- **Nettoyage des données** : normalisation et préparation des informations collectées.
+- **Transformation documentaire** : conversion des événements en documents exploitables par le système RAG.
+- **Découpage des documents** : création de segments de texte (*chunks*) pour faciliter la recherche.
+- **Indexation vectorielle** : création d'un index FAISS à partir des embeddings.
+- **Recherche sémantique** : récupération des documents les plus pertinents pour une question.
+- **Filtrage des résultats** : prise en compte de la ville, des dates et des thèmes.
+- **Génération de réponses** : utilisation d'un modèle NVIDIA Nemotron.
+- **API REST** : exposition du chatbot à travers FastAPI.
+- **Conteneurisation** : possibilité de déployer l'application avec Docker.
+- **Évaluation** : tests unitaires, évaluation de la pertinence des résultats et métriques Ragas.
 
 ## 3. Technologies utilisées
 
-| Composant | Technologie | Rôle |
-|---|---|---|
-| Langage | Python | Développement de l'application |
-| Source de données | OpenAgenda API | Collecte des événements |
-| Traitement des données | Pandas | Nettoyage et structuration |
-| Embeddings | Sentence Transformers | Vectorisation des textes |
-| Modèle d'embeddings | all-MiniLM-L6-v2 | Représentation sémantique |
-| Base vectorielle | FAISS | Stockage et recherche des vecteurs |
-| Orchestration RAG | LangChain | Gestion du pipeline RAG |
-| Modèle de langage | NVIDIA Nemotron | Génération des réponses |
-| API | FastAPI | Exposition du chatbot |
-| Tests | Pytest | Tests automatisés |
-| Évaluation RAG | Ragas | Évaluation du système RAG |
-| Conteneurisation | Docker | Déploiement de l'application |
+| Technologie | Utilisation |
+|---|---|
+| Python | Langage principal |
+| OpenAgenda API | Collecte des événements |
+| Pandas | Manipulation et nettoyage des données |
+| LangChain | Gestion des documents et intégration du modèle |
+| Sentence Transformers | Génération des embeddings |
+| FAISS | Recherche vectorielle |
+| NVIDIA NIM | Accès au modèle de langage |
+| Nemotron 3.5 Lightning 30B A3B | Génération des réponses et évaluation |
+| FastAPI | Création de l'API REST |
+| Pytest | Tests unitaires |
+| Ragas | Évaluation du système RAG |
+| Docker | Conteneurisation de l'application |
 
-## 4. Architecture technique
+## 4. Architecture du projet
 
-### 4.1. Présentation générale
+### 4.1. Vue d'ensemble
 
-L'architecture de Puls-Events repose sur deux phases complémentaires :
+L'architecture repose sur une chaîne de traitement en plusieurs étapes :
 
-- La préparation des données : collecte, nettoyage, transformation et indexation des événements.
-- Le traitement des questions : recherche des événements pertinents et génération d'une réponse contextualisée.
+1. Collecte des événements depuis OpenAgenda.
+2. Nettoyage et structuration des données.
+3. Transformation des événements en documents.
+4. Découpage des documents en segments.
+5. Génération des embeddings.
+6. Indexation des vecteurs dans FAISS.
+7. Recherche des documents pertinents à partir de la question.
+8. Construction du contexte et génération de la réponse avec NVIDIA.
+9. Retour de la réponse à l'utilisateur.
 
-Le processus de préparation est réalisé avant l'utilisation du chatbot. Les événements sont transformés en vecteurs numériques et stockés dans FAISS.
+### 4.2. Schéma d'architecture
 
-Lorsqu'un utilisateur pose une question, le chatbot recherche les informations pertinentes dans cet index. Il construit ensuite un contexte transmis au modèle NVIDIA Nemotron afin de générer une réponse adaptée.
+Le schéma d'architecture du projet est disponible dans le dossier `docs`.
 
-### 4.2. Diagramme UML de composants
+![Schéma d'architecture du projet](docs/diagramme-dec.png)
 
-Le diagramme suivant représente les composants principaux du système et leurs interactions. Il distingue la préparation des données, l'application déployée dans Docker et le service NVIDIA distant.
+### 4.3. Pipeline de traitement des données
 
-![Architecture UML de Puls-Events](docs/architecture.png)
-
-**Remarque sur le déploiement :** le conteneur Docker héberge l'API FastAPI et les composants du chatbot. L'index FAISS est accessible au moyen d'un volume persistant. Le modèle NVIDIA Nemotron est hébergé sur une infrastructure distante et sollicité via une API. Il ne s'exécute donc pas à l'intérieur du conteneur Docker.
-
-### 4.3. Fonctionnement du pipeline de données
+Le pipeline de traitement est organisé autour de trois scripts principaux.
 
 **Étape 1 — Collecte des événements**
 
-Le script `fetch_events.py` interroge l'API OpenAgenda afin de récupérer les événements du département d'Indre-et-Loire.
+Le script `scripts/fetch_events.py` interroge l'API OpenAgenda afin de récupérer les événements disponibles.
 
-Les données brutes sont enregistrées dans `data/events_raw.json`.
+Les données brutes sont enregistrées dans :
 
-**Étape 2 — Prétraitement**
+`data/events_raw.json`
 
-Le script `preprocess_events.py` nettoie et structure les données collectées.
+**Étape 2 — Nettoyage des données**
 
-Il prépare un fichier CSV exploitable par les étapes suivantes : `data/events_clean.csv`.
+Le script `scripts/preprocess_events.py` prépare les données collectées.
 
-**Étape 3 — Transformation en documents**
+Il permet notamment de nettoyer et de structurer les informations afin de faciliter leur exploitation par le chatbot.
 
-Le script `build_vectorstore.py` transforme les événements nettoyés en documents exploitables par le système RAG.
+Le fichier produit est :
 
-Les documents sont ensuite découpés en segments textuels appelés chunks.
+`data/events_clean.csv`
 
-**Étape 4 — Création des embeddings**
+**Étape 3 — Construction de la base vectorielle**
 
-Sentence Transformers utilise le modèle `all-MiniLM-L6-v2` pour transformer les textes en vecteurs numériques.
+Le script `scripts/build_vectorstore.py` transforme les événements nettoyés en documents, découpe les contenus en segments, puis génère les embeddings.
 
-Ces représentations permettent de rechercher des événements selon leur proximité sémantique.
+Les embeddings sont calculés avec le modèle :
 
-**Étape 5 — Indexation dans FAISS**
+`sentence-transformers/all-MiniLM-L6-v2`
 
-Les vecteurs et les métadonnées associées sont enregistrés dans l'index FAISS.
+Les vecteurs sont ensuite indexés dans FAISS afin de permettre une recherche sémantique.
 
-Lors de la dernière indexation, le jeu de données contenait 46 événements et a produit 182 chunks.
+L'index vectoriel est sauvegardé localement pour être réutilisé par le chatbot.
+
+À la dernière construction documentée, la base contient :
+
+- 46 événements.
+- 182 segments documentaires (*chunks*).
 
 ### 4.4. Fonctionnement du chatbot RAG
 
-Lorsqu'un utilisateur pose une question, les opérations suivantes sont réalisées :
+Le chatbot est principalement géré par le script `scripts/rag_chatbot.py`.
 
-1. FastAPI reçoit la question via l'endpoint `/ask`.
-2. Le module `rag_chatbot.py` prend en charge la requête.
-3. Le système recherche les documents les plus pertinents dans FAISS.
-4. Les résultats sont filtrés selon les critères de recherche.
-5. Les événements en double sont supprimés.
-6. Le chatbot construit un prompt à partir de la question et des documents récupérés.
-7. Le prompt est transmis au modèle NVIDIA Nemotron.
-8. Le modèle génère une réponse en langage naturel.
-9. La réponse est renvoyée à l'utilisateur par l'intermédiaire de FastAPI.
+Lorsqu'un utilisateur pose une question, le système suit les étapes suivantes :
 
-## 5. Justification des choix techniques
+1. **Réception de la question** : la question est transmise au chatbot.
+2. **Recherche documentaire** : le système recherche les documents pertinents dans FAISS. Une recherche par ville peut être utilisée lorsqu'une ville est détectée.
+3. **Filtrage** : les documents sont filtrés selon les critères de date, de thème et les options demandées.
+4. **Déduplication** : les événements en double sont supprimés.
+5. **Construction du contexte** : les documents retenus sont utilisés pour construire le contexte transmis au modèle.
+6. **Génération** : le modèle NVIDIA Nemotron produit une réponse à partir de la question et du contexte.
+7. **Retour de la réponse** : le résultat est renvoyé à l'utilisateur.
 
-### 5.1. NVIDIA comme fournisseur du modèle de langage
+Lorsque aucun document pertinent n'est disponible, le système peut fournir un message de repli généré directement par Python, sans solliciter le modèle de langage.
 
-Le projet utilise NVIDIA comme fournisseur d'accès au modèle de langage, grâce à l'intégration ChatNVIDIA de LangChain.
+Cette distinction permet de différencier les réponses réellement générées par le LLM des réponses de repli.
 
-Ce choix permet :
+## 5. Choix techniques
 
-- D'utiliser un modèle de langage distant sans devoir l'héberger localement.
-- De limiter les contraintes matérielles liées à l'exécution d'un grand modèle.
-- De séparer la recherche documentaire locale de la génération des réponses.
-- De faciliter l'intégration du modèle dans le pipeline RAG.
+### 5.1. Modèle de langage et fournisseur NVIDIA
 
-L'accès au service est réalisé avec une clé API NVIDIA stockée dans le fichier `.env`.
+Le projet utilise NVIDIA NIM pour accéder au modèle de langage via LangChain.
 
-### 5.2. Choix du modèle NVIDIA Nemotron
+La connexion est réalisée avec la classe `ChatNVIDIA`.
 
-Le modèle utilisé est :
+La clé API NVIDIA est stockée dans une variable d'environnement et ne doit pas être publiée dans le dépôt Git.
 
-`nvidia/nemotron-3-ultra-550b-a55b`
+### 5.2. Modèle de génération
 
-Il est appelé via ChatNVIDIA et intervient lors de la génération des réponses.
+Le modèle utilisé pour la génération des réponses est :
 
-Le modèle reçoit la question de l'utilisateur ainsi que le contexte constitué à partir des événements retrouvés dans FAISS.
+`nvidia/nemotron-3.5-lightning-30b-a3b`
 
-Les paramètres de génération utilisés sont :
+Les principaux paramètres configurés sont :
 
-| Paramètre | Valeur |
-|---|---|
-| Modèle | nvidia/nemotron-3-ultra-550b-a55b |
-| Température | 0 |
-| Nombre maximal de tokens | 2 000 |
+- Température : `0`
+- Nombre maximal de tokens de complétion : `8192`
+- Timeout de requête : `90` secondes
 
-La température à 0 permet de limiter la variabilité des réponses. La limite de 2 000 tokens permet de disposer d'une longueur de génération suffisante pour formuler des réponses contextualisées.
+Une température de 0 permet de privilégier des réponses plus stables et cohérentes.
 
-Ce choix permet de produire des réponses à partir des informations événementielles disponibles.
+Le prompt demande au modèle de répondre en français, de s'appuyer sur le contexte fourni et de ne pas inventer d'informations absentes des documents.
 
-### 5.3. Choix du modèle d'embeddings
+### 5.3. Modèle d'embeddings
 
-Le modèle `sentence-transformers/all-MiniLM-L6-v2` est utilisé pour transformer les textes des événements en vecteurs numériques.
+Le modèle utilisé pour transformer les textes en vecteurs est :
 
-Il a été retenu pour son compromis entre rapidité de calcul, taille du modèle et capacité de représentation sémantique.
+`sentence-transformers/all-MiniLM-L6-v2`
 
-Les embeddings permettent de rapprocher des formulations différentes qui expriment une intention similaire. La recherche ne dépend donc pas uniquement de la présence exacte des mêmes mots dans la question et dans les descriptions des événements.
+Il permet de représenter les événements sous forme de vecteurs numériques afin de réaliser une recherche sémantique.
 
-### 5.4. Choix de FAISS
+### 5.4. Base vectorielle FAISS
 
-FAISS est utilisé pour stocker les embeddings et effectuer des recherches de similarité vectorielle.
+FAISS est utilisé pour stocker les embeddings et retrouver rapidement les documents les plus proches d'une question.
 
-Il permet de retrouver les documents les plus proches de la question de l'utilisateur sans dépendre d'une base vectorielle distante.
+La base vectorielle est conservée localement afin d'éviter de recalculer les embeddings à chaque démarrage du chatbot.
 
-Cette solution est adaptée au volume actuel du projet et permet de conserver localement l'index utilisé par le chatbot.
+### 5.5. Découpage documentaire
 
-### 5.5. Justification de la taille des chunks
+Les documents sont découpés en segments afin de faciliter la recherche et la transmission du contexte au modèle.
 
-Le découpage des documents est réalisé avec les paramètres suivants :
+La configuration documentée du découpage est :
 
-| Paramètre | Valeur |
-|---|---|
-| Taille maximale d'un chunk | 600 caractères |
-| Chevauchement (overlap) | 100 caractères |
-| Événements indexés lors de la dernière construction | 46 |
-| Chunks obtenus | 182 |
+- Taille des segments : 600 caractères.
+- Chevauchement : 100 caractères.
 
-La taille de 600 caractères permet de conserver des informations suffisamment riches dans chaque segment, tout en facilitant la recherche ciblée.
+La dernière base documentée contient 46 événements répartis en 182 segments.
 
-Le chevauchement de 100 caractères permet de conserver une partie du contexte entre deux segments successifs. Il limite ainsi le risque de perdre une information située à la frontière entre deux chunks.
+### 5.6. API et déploiement
 
-Ces paramètres constituent un choix initial adapté au jeu de données actuel. Une comparaison expérimentale avec d'autres tailles permettrait de vérifier leur influence sur la pertinence des résultats.
+FastAPI permet d'exposer le chatbot sous la forme d'une API REST.
 
-### 5.6. Choix de FastAPI et Docker
+Docker permet de conteneuriser l'application et de faciliter son déploiement.
 
-FastAPI permet d'exposer le chatbot sous la forme d'une API REST et de rendre ses fonctionnalités accessibles à d'autres applications.
-
-Docker permet de regrouper l'application et ses dépendances dans un environnement reproductible.
-
-Le conteneur utilise l'index FAISS disponible dans un volume persistant et communique avec le service NVIDIA distant pour la génération des réponses.
+Le modèle NVIDIA est accessible à distance via l'API : il n'est pas exécuté directement dans le conteneur.
 
 ## 6. Structure du projet
 
 ```text
 projet7events/
+│
 ├── data/
 │   ├── events_raw.json
-│   ├── events_raw_backup.json
-│   └── events_clean.csv
+│   ├── events_clean.csv
+│   └── ...
+│
 ├── docs/
-│   └── architecture.png
+│   └── diagramme-dec.png
+│
 ├── scripts/
 │   ├── fetch_events.py
 │   ├── preprocess_events.py
 │   ├── build_vectorstore.py
-│   ├── create_evaluation_dataset.py
-│   ├── search_vectorstore.py
 │   ├── rag_chatbot.py
 │   ├── evaluate_chatbot.py
 │   └── evaluate_ragas.py
+│
 ├── tests/
+│   ├── test_fetch_events.py
+│   ├── test_build_vectorstore.py
 │   ├── jeu_test_annote.csv
 │   ├── resultats_evaluation.csv
 │   ├── resultats_ragas.csv
-│   ├── test_api.py
-│   ├── test_build_vectorstore.py
-│   ├── test_environment.py
-│   ├── test_fetch_events.py
-│   ├── test_preprocess_events.py
-│   └── test_rag_chatbot.py
+│   └── precision_evenementielle.csv
+│
 ├── vectorstore/
-│   └── events_faiss/
-├── api.py
-├── requirements.txt
-├── Dockerfile
-├── .dockerignore
+│   └── ...
+│
+├── .env
+├── .env.example
 ├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
 └── README.md
 ```
 
-Les fichiers `.env`, l'environnement virtuel et les données de l'index FAISS ne sont pas versionnés dans Git.
+*Remarque : cette arborescence présente les principaux fichiers du projet. Les fichiers de données et les fichiers générés peuvent varier selon les exécutions.*
 
 ## 7. Installation
 
 ### 7.1. Prérequis
 
-- Python 3.11
-- Git
-- Docker (pour le déploiement conteneurisé)
-- Une clé API NVIDIA valide
+Avant de commencer, il faut disposer de :
+
+- Python 3.10 ou version compatible avec les dépendances du projet.
+- Git.
+- Une clé API NVIDIA.
+- Une connexion Internet pour accéder à OpenAgenda et NVIDIA.
+- Docker et Docker Compose, uniquement pour le déploiement conteneurisé.
 
 ### 7.2. Récupération du projet
 
-Cloner le dépôt Git :
-
-```bash
+```powershell
 git clone https://github.com/mansour-ndoye/projet7events.git
 cd projet7events
 ```
 
 ### 7.3. Création de l'environnement virtuel
 
-```bash
+Sous Windows PowerShell :
+
+```powershell
 python -m venv .venv
 ```
 
-Activer l'environnement sous Windows PowerShell :
+Activation de l'environnement :
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
 ### 7.4. Installation des dépendances
 
-```bash
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 8. Configuration
+## 8. Configuration des variables d'environnement
 
-Créer un fichier `.env` à la racine du projet.
+Le projet nécessite des clés d'accès pour les services externes.
 
-Y ajouter la clé API NVIDIA :
+Créer un fichier `.env` à la racine du projet en s'appuyant sur `.env.example`.
+
+Exemple :
 
 ```env
-NVIDIA_API_KEY=VOTRE_CLE_API_NVIDIA
+NVIDIA_API_KEY=votre_cle_api_nvidia
+OPENAGENDA_API_KEY=votre_cle_api_openagenda
 ```
 
-Remplacer `VOTRE_CLE_API_NVIDIA` par une clé personnelle valide.
+Les noms des variables doivent correspondre à ceux utilisés dans le code du projet.
 
-Le fichier `.env` contient des informations sensibles. Il ne doit jamais être publié dans le dépôt Git. Il est exclu du versionnement grâce au fichier `.gitignore`.
+**Important :** le fichier `.env` contient des informations confidentielles. Il ne doit jamais être publié sur GitHub.
 
 ## 9. Exécution du pipeline de données
 
-Les étapes de préparation des données sont exécutées depuis la racine du projet.
+Les scripts doivent être exécutés dans l'ordre suivant.
 
-**Collecter les événements :**
+### 9.1. Collecte des événements
 
-```bash
+```powershell
 python -m scripts.fetch_events
 ```
 
-**Nettoyer les données :**
+Cette commande récupère les événements depuis OpenAgenda et génère le fichier de données brutes.
 
-```bash
+### 9.2. Nettoyage des données
+
+```powershell
 python -m scripts.preprocess_events
 ```
 
-**Construire l'index vectoriel FAISS :**
+Cette étape nettoie et prépare les événements pour leur utilisation dans le système RAG.
 
-```bash
+### 9.3. Construction de la base vectorielle
+
+```powershell
 python -m scripts.build_vectorstore
 ```
 
-Ces opérations permettent de récupérer les événements, de les nettoyer, de générer leurs embeddings et de construire l'index utilisé par le chatbot.
+Cette commande génère les documents, les segments et les embeddings, puis construit et sauvegarde l'index FAISS.
 
-## 10. Lancer le chatbot
+## 10. Lancement du chatbot
 
-Depuis la racine du projet, exécuter :
+Après avoir construit la base vectorielle et configuré les variables d'environnement, le chatbot peut être lancé à partir de son script.
 
-```bash
+```powershell
 python -m scripts.rag_chatbot
 ```
 
-Exemple de question :
+Le chatbot permet de poser des questions en langage naturel sur les événements présents dans la base.
 
-> Quels événements musicaux sont prévus à Tours ?
+Exemples de questions :
 
-Le chatbot recherche les événements correspondants dans FAISS, applique les filtres nécessaires et utilise NVIDIA Nemotron pour générer une réponse en langage naturel.
+- Quels événements sont prévus à Tours ?
+- Quels événements culturels sont organisés à Amboise ?
+- Que peut-on faire à Chinon ce week-end ?
+- Quels événements sont prévus à Loches ?
+- Peux-tu inclure les événements passés ?
 
-## 11. Lancer l'API FastAPI
+Les réponses sont construites à partir des documents récupérés dans la base vectorielle.
 
-Démarrer le serveur :
+## 11. API FastAPI
 
-```bash
-python -m uvicorn api:app --reload
+Le projet expose également le chatbot à travers une API REST avec FastAPI.
+
+L'endpoint principal est :
+
+`/ask`
+
+Il permet de transmettre une question au chatbot et de récupérer une réponse.
+
+Pour lancer l'API, utiliser la commande correspondant au module FastAPI du projet. Par exemple, si l'application est déclarée dans `main.py` :
+
+```powershell
+uvicorn main:app --reload
 ```
 
-L'API est accessible à l'adresse :
-
-`http://127.0.0.1:8000`
-
-La documentation interactive est disponible à l'adresse :
+La documentation interactive de l'API est alors accessible à l'adresse :
 
 `http://127.0.0.1:8000/docs`
 
-L'API expose notamment un endpoint `/ask` permettant d'interroger le chatbot.
+*Le module et l'objet ASGI doivent correspondre au nom réellement utilisé dans le projet.*
 
 ## 12. Tests et évaluation
 
-### 12.1. Tests unitaires
+L'évaluation du projet repose sur trois niveaux complémentaires :
 
-Les tests automatisés sont réalisés avec Pytest.
+- Les tests unitaires avec Pytest.
+- L'évaluation des réponses du chatbot avec des métriques définies pour le projet.
+- L'évaluation du système RAG avec Ragas.
 
-Commande d'exécution :
+### 12.1. Tests unitaires avec Pytest
 
-```bash
-python -m pytest -v
-```
+Les tests unitaires permettent de vérifier le fonctionnement des différentes parties du projet.
 
-Dernière exécution vérifiée :
+Les fichiers de tests couvrent notamment :
+
+- La collecte des événements depuis OpenAgenda, à partir de réponses simulées.
+- Le filtrage des événements selon les dates et les départements.
+- La gestion de la pagination.
+- La gestion des erreurs réseau.
+- La création des documents.
+- Le découpage des documents en segments.
+- La construction et la sauvegarde de la base vectorielle.
+
+**Résultat de l'exécution complète :**
 
 | Indicateur | Résultat |
 |---|---:|
@@ -364,189 +390,262 @@ Dernière exécution vérifiée :
 | Tests échoués | 0 |
 | Avertissements | 1 |
 
-Les tests couvrent notamment :
+Commande exécutée :
 
-- Les endpoints de l'API FastAPI.
-- La collecte OpenAgenda, notamment la pagination, les filtres et les erreurs réseau.
-- Le nettoyage et le prétraitement des données.
-- La création des documents et des chunks.
-- La construction et la sauvegarde de l'index FAISS.
-- Le fonctionnement du chatbot RAG.
-- Certains éléments de configuration de l'environnement.
+```powershell
+python -m pytest tests/ -v
+```
 
-L'avertissement lié à une dépendance n'a pas empêché la réussite des tests.
+<badge color="success">30 tests réussis</badge>
+
+Un avertissement de dépréciation concerne l'évolution de certaines intégrations LangChain vers des packages séparés. Il ne bloque pas l'exécution des tests.
+
+**Limite de l'interprétation :** le test de construction du vectorstore utilise des mocks pour FAISS et les embeddings. Il vérifie le déroulement du code et les appels attendus, mais ne constitue pas un test d'intégration validant la création d'un véritable index FAISS.
 
 ### 12.2. Protocole d'évaluation Ragas
 
-Une évaluation du système RAG a été réalisée sur un jeu de 20 questions représentatives des recherches géographiques, thématiques et temporelles.
+Une évaluation du système RAG a été réalisée à partir d'un jeu de 20 questions annotées, disponible dans :
 
-Quatre métriques Ragas ont été utilisées :
+`tests/jeu_test_annote.csv`
 
-| Métrique | Objectif |
-|---|---|
-| Faithfulness | Mesurer dans quelle mesure la réponse est fidèle au contexte récupéré |
-| Answer Relevancy | Mesurer la pertinence de la réponse par rapport à la question |
-| Context Precision | Évaluer la pertinence du contexte récupéré |
-| Context Recall | Évaluer si le contexte récupéré contient les informations nécessaires à la réponse |
+Le script utilisé est :
 
-Le modèle NVIDIA Nemotron est utilisé à la fois pour générer les réponses du chatbot et comme LLM juge dans l'évaluation Ragas. Cette configuration peut introduire un biais d'auto-évaluation.
+`scripts/evaluate_ragas.py`
 
-Pour limiter la longueur des entrées envoyées au modèle juge, l'évaluation Ragas utilise au maximum les cinq premiers documents récupérés, avec un contenu tronqué à 1 500 caractères par document.
+Pour chaque question, le protocole consiste à :
 
-Cette limite concerne uniquement le protocole d'évaluation et ne modifie pas le contexte utilisé par le chatbot en fonctionnement normal.
+1. Récupérer les documents pertinents dans la base vectorielle.
+2. Actualiser les contextes utilisés pour l'évaluation.
+3. Générer une réponse avec le chatbot lorsque des documents sont disponibles.
+4. Utiliser une réponse de repli Python lorsque le système ne récupère aucun document.
+5. Évaluer les réponses et les contextes avec Ragas.
+
+Le modèle utilisé comme juge est :
+
+`nvidia/nemotron-3.5-lightning-30b-a3b`
+
+Les métriques évaluées sont :
+
+- **Faithfulness** : mesure dans quelle mesure la réponse est fidèle aux informations contenues dans le contexte.
+- **Answer Relevancy** : mesure la pertinence de la réponse par rapport à la question.
+- **Context Precision** : mesure la pertinence des contextes récupérés.
+- **Context Recall** : mesure la capacité des contextes récupérés à couvrir les informations attendues.
+
+Le protocole utilise au maximum 10 contextes, avec une limite générale de 1 200 caractères par contexte.
+
+**Cas particulier :** pour le calcul de Faithfulness du test T10, seuls les trois premiers contextes sont utilisés, avec une limite de 500 caractères chacun.
+
+Les résultats sont enregistrés dans :
+
+`tests/resultats_ragas.csv`
 
 ### 12.3. Résultats de l'évaluation Ragas
 
-Les résultats ci-dessous correspondent à la dernière exécution complète du jeu de 20 questions. Les moyennes sont calculées uniquement sur les scores disponibles dans le fichier `tests/resultats_ragas.csv`.
+L'exécution complète a porté sur les 20 questions du jeu de test.
 
-| Métrique | Nombre de scores disponibles | Moyenne |
+Les résultats moyens obtenus sont les suivants :
+
+| Métrique | Nombre de scores calculés | Moyenne |
 |---|---:|---:|
-| Faithfulness | 14 / 20 | 0,374 |
-| Answer Relevancy | 20 / 20 | 0,303 |
-| Context Precision | 14 / 20 | 0,274 |
-| Context Recall | 14 / 20 | 0,205 |
+| Faithfulness | 15/20 | 0,738 |
+| Answer Relevancy | 20/20 | 0,318 |
+| Context Precision | 15/20 | 0,595 |
+| Context Recall | 15/20 | 0,939 |
 
-Ces résultats montrent que le système dispose encore d'une marge de progression, notamment concernant la pertinence des réponses et la qualité du contexte récupéré.
+Les métriques dépendant des contextes n'ont pas pu être calculées pour cinq questions : T09, T11, T13, T19 et T20, car aucun contexte documentaire n'a été récupéré.
 
-La Faithfulness, avec une moyenne de 0,374, indique que les réponses doivent être davantage ancrées dans les informations fournies par les documents retrouvés.
+En revanche, Answer Relevancy a été calculée pour les 20 questions. Les cinq questions sans contexte obtiennent un score de 0.
 
-L'Answer Relevancy, avec une moyenne de 0,303, montre que les réponses peuvent encore être mieux adaptées aux questions formulées par les utilisateurs.
+Aucune erreur d'évaluation n'a été relevée dans les colonnes d'erreur du fichier de résultats.
 
-Les scores de Context Precision et Context Recall soulignent également des difficultés dans la sélection et la couverture des informations pertinentes.
+### 12.4. Analyse des résultats Ragas
 
-### 12.4. Analyse des résultats et limites
+**Faithfulness : 0,738**
 
-Plusieurs éléments doivent être pris en compte pour interpréter ces résultats.
+Le score indique que les réponses générées sont globalement cohérentes avec les informations contenues dans les contextes récupérés. Il reste toutefois possible d'améliorer la fidélité des réponses, notamment en renforçant la sélection des documents et la construction du contexte.
 
-**Absence de contexte pour certaines questions**
+**Answer Relevancy : 0,318**
 
-Six questions ne disposent d'aucun contexte exploitable pour les métriques Faithfulness, Context Precision et Context Recall. Ces métriques n'ont donc pas pu être calculées pour ces questions.
+Ce résultat montre une pertinence encore perfectible des réponses par rapport aux questions. Certaines réponses peuvent contenir des informations utiles sans répondre suffisamment directement à la demande formulée.
 
-Cette situation peut s'expliquer par la couverture limitée du jeu de données : certains événements ou certaines thématiques recherchées ne sont pas présents dans les données collectées.
+Ce point constitue un axe d'amélioration important pour le prompt et la génération.
 
-**Couverture documentaire limitée**
+**Context Precision : 0,595**
 
-Après nettoyage et filtrage, la base contient 46 événements futurs lors de la dernière actualisation.
+La précision des contextes récupérés est intermédiaire. Certains documents pertinents sont accompagnés de documents moins utiles, ce qui peut réduire la précision globale.
 
-Cette quantité limite la diversité des résultats disponibles et peut expliquer l'absence de réponses pour certaines recherches géographiques ou thématiques.
+**Context Recall : 0,939**
 
-**Variabilité du modèle juge**
+Le rappel des contextes est élevé. Le système récupère donc une grande partie des informations attendues dans les questions pour lesquelles cette métrique est calculable.
 
-L'évaluation repose sur un LLM juge accessible via l'API NVIDIA. Les scores peuvent varier d'une exécution à l'autre. Des erreurs ponctuelles ou des délais d'attente liés aux appels API peuvent également affecter certaines évaluations.
+**Limite de l'évaluation**
 
-**Interprétation des métriques**
+Les scores Ragas dépendent du modèle utilisé comme juge et de la formulation des réponses de référence. Ils doivent donc être interprétés comme des indicateurs d'évaluation et non comme une mesure absolue de la qualité du chatbot.
 
-Un score faible de Context Precision ne signifie pas systématiquement que tous les documents récupérés sont incorrects. Il est nécessaire de vérifier les références attendues et les contextes effectivement transmis au modèle juge.
+Les cinq questions sans contexte constituent également un cas particulier : elles ne permettent pas de calculer les métriques dépendant des contextes.
 
-Les métriques Ragas évaluent des aspects différents du système. Elles doivent donc être interprétées conjointement et non isolément.
+### 12.5. Évaluation complémentaire de la récupération documentaire
 
-**Gestion des recherches hors sujet**
+Une évaluation complémentaire a été mise en place dans le script :
 
-Le test T20, portant sur une recherche volontairement sans rapport avec les événements disponibles (« fusées intergalactiques à Tours »), ne retourne aucun événement.
+`scripts/evaluate_chatbot.py`
 
-Ce résultat constitue un cas positif : le chatbot évite de proposer automatiquement tous les événements d'une ville lorsqu'une requête est hors sujet.
+Elle compare les identifiants des événements attendus avec les identifiants des événements récupérés.
 
-### 12.5. Évaluation complémentaire de la récupération
+Cette méthode permet de calculer :
 
-Le script `evaluate_chatbot.py` calcule la précision, le rappel et le score F1 à partir du recouvrement entre les UID attendus et les UID récupérés.
+- La précision : proportion d'événements récupérés qui sont pertinents.
+- Le rappel : proportion d'événements attendus qui ont été retrouvés.
+- Le F1-score : moyenne harmonique de la précision et du rappel.
 
-Sur les 15 questions pour lesquelles le score F1 était calculable, la moyenne du score F1 obtenue était de 0,860.
+Ces métriques sont calculées à partir des identifiants d'événements du jeu de test. Elles constituent des métriques complémentaires définies pour le projet et ne doivent pas être confondues avec les métriques Ragas.
 
-Cette valeur évalue le recouvrement des événements retrouvés avec les événements attendus ; elle ne mesure pas directement la qualité rédactionnelle ou la fidélité sémantique des réponses.
+Sur les 20 questions évaluées :
 
-Le test T12, consacré aux expositions, a été exécuté avec l'option d'inclusion des événements passés afin d'évaluer la recherche thématique indépendamment du filtrage temporel appliqué en fonctionnement normal.
+| Type de résultat | Nombre |
+|---|---:|
+| Réponses générées par NVIDIA | 15 |
+| Réponses de repli Python | 5 |
+| Erreurs | 0 |
 
-Pour ce test, la précision, le rappel et le F1 étaient chacun égaux à 1,00. Ce résultat porte uniquement sur ce cas de test.
+Les cinq réponses de repli correspondent aux questions pour lesquelles aucun document n'a été récupéré.
 
-### 12.6. Fichiers d'évaluation
+Le F1-score moyen obtenu sur les **15 réponses générées par NVIDIA** est :
 
-Le chatbot est évalué à partir d'un jeu de 20 questions annotées, enregistré dans `tests/jeu_test_annote.csv`.
+<badge color="success">F1 moyen : 0,960</badge>
 
-Deux scripts permettent de produire des évaluations complémentaires :
+Ce score est calculé uniquement sur les 15 réponses LLM pour lesquelles la métrique est disponible. Il ne représente donc pas une moyenne sur les 20 questions.
 
-- `python -m scripts.evaluate_chatbot` : évaluation de la récupération des événements à l'aide de la précision, du rappel et du score F1, ainsi que d'un indicateur heuristique de fidélité.
-- `python -m scripts.evaluate_ragas` : évaluation du système RAG avec les métriques Ragas.
+Les résultats individuels sont enregistrés dans :
 
-Les résultats sont enregistrés respectivement dans :
+`tests/resultats_evaluation.csv`
 
-- `tests/resultats_evaluation.csv`
-- `tests/resultats_ragas.csv`
+### 12.6. Analyse détaillée des tests T01 à T05
 
-### 12.7. Perspectives d'amélioration de l'évaluation
+Une analyse complémentaire a été réalisée sur les cinq premières questions du jeu de test.
 
-Les résultats actuels constituent une première mesure des performances du système sur le jeu de test disponible.
+| Test | Ville | Événements attendus | Événements pertinents récupérés | Précision événementielle | Rappel |
+|---|---|---:|---:|---:|---:|
+| T01 | Tours | 7 | 7 | 0,778 | 1,000 |
+| T02 | Chinon | 3 | 3 | 0,750 | 1,000 |
+| T03 | Amboise | 2 | 2 | 1,000 | 1,000 |
+| T04 | Joué-lès-Tours | 4 | 4 | 1,000 | 1,000 |
+| T05 | Loches | 4 | 4 | 1,000 | 1,000 |
 
-Plusieurs améliorations peuvent être envisagées :
+Les cinq tests présentent un rappel événementiel de 1,000 : tous les événements attendus ont été retrouvés.
 
-- Enrichir régulièrement la base documentaire avec de nouveaux événements.
-- Améliorer le rappel des recherches thématiques.
-- Enrichir le jeu de questions annotées pour couvrir davantage de situations.
-- Vérifier les références attendues et les contextes récupérés pour les questions présentant des scores faibles.
-- Comparer plusieurs configurations de recherche et de découpage des documents.
-- Automatiser les évaluations Ragas et suivre l'évolution des scores dans le temps.
-- Tester plusieurs modèles d'embeddings et différentes configurations de génération.
+Les différences de précision sur T01 et T02 s'expliquent par la présence de quelques événements supplémentaires dans les résultats récupérés.
 
-Les scores présentés correspondent à une exécution précise du protocole d'évaluation et ne doivent pas être interprétés comme une mesure universelle ou définitive de la qualité du chatbot.
+Pour T03 et T05, la précision événementielle est de 1,000 alors que la métrique Context Precision de Ragas est de 0,000.
+
+Cette différence s'explique par le fait que les deux évaluations ne mesurent pas exactement la même chose :
+
+- L'évaluation événementielle compare directement les identifiants des événements attendus et récupérés.
+- Ragas évalue la pertinence des contextes par rapport à la réponse de référence, à l'aide d'un modèle juge.
+
+Les deux méthodes sont donc complémentaires.
+
+### 12.7. Évaluation de l'inclusion des événements passés
+
+Le test T12 vérifie le comportement du chatbot lorsque l'utilisateur demande à inclure les événements passés.
+
+Le résultat obtenu est :
+
+| Métrique | Résultat |
+|---|---:|
+| Précision événementielle | 1,000 |
+| Rappel événementiel | 1,000 |
+| F1-score | 1,000 |
+
+Ce résultat montre que le système retrouve correctement les événements attendus pour ce scénario de test.
+
+### 12.8. Fichiers liés à l'évaluation
+
+Les principaux fichiers utilisés sont :
+
+| Fichier | Rôle |
+|---|---|
+| `tests/jeu_test_annote.csv` | Jeu de questions et réponses de référence |
+| `scripts/evaluate_chatbot.py` | Évaluation complémentaire des réponses et de la récupération |
+| `tests/resultats_evaluation.csv` | Résultats de l'évaluation du chatbot |
+| `scripts/evaluate_ragas.py` | Évaluation avec Ragas |
+| `tests/resultats_ragas.csv` | Résultats des métriques Ragas |
+| `tests/precision_evenementielle.csv` | Analyse complémentaire de la précision et du rappel événementiels |
 
 ## 13. Déploiement avec Docker
 
+Le projet peut être exécuté dans un environnement conteneurisé grâce à Docker.
+
+Le conteneur héberge l'application FastAPI et le chatbot. L'index FAISS est conservé dans un volume persistant afin de ne pas perdre les données lors du redémarrage du conteneur.
+
+Le modèle NVIDIA reste accessible à distance via l'API NVIDIA.
+
 ### 13.1. Construction de l'image
 
-Depuis la racine du projet :
-
-```bash
-docker build -t puls-events .
-```
-
-### 13.2. Lancement du conteneur
-
-Sous Windows PowerShell :
+À la racine du projet :
 
 ```powershell
-docker run --env-file .env -p 8000:8000 -v "${PWD}/vectorstore:/app/vectorstore" puls-events
+docker compose build
 ```
 
-Le conteneur utilise :
+### 13.2. Démarrage des services
 
-- Le fichier `.env` pour accéder à la clé API NVIDIA.
-- Le port 8000 pour exposer l'API FastAPI.
-- Un volume persistant pour accéder à l'index FAISS.
-
-L'API est ensuite accessible à l'adresse :
-
-`http://localhost:8000/docs`
-
-Le conteneur doit disposer d'un accès réseau au service NVIDIA distant.
-
-## 14. Sources des données
-
-Les événements culturels sont collectés à partir de l'API OpenAgenda.
-
-Le périmètre actuel concerne le département d'Indre-et-Loire.
-
-Les données sont actualisées en exécutant le script de collecte :
-
-```bash
-python -m scripts.fetch_events
+```powershell
+docker compose up -d
 ```
 
-Les données collectées sont ensuite nettoyées et indexées avant d'être utilisées par le chatbot.
+### 13.3. Vérification des conteneurs
 
-## 15. Améliorations possibles
+```powershell
+docker compose ps
+```
 
-Plusieurs évolutions peuvent être envisagées :
+### 13.4. Consultation des logs
 
-- Étendre la couverture géographique à d'autres départements.
-- Améliorer le rappel des recherches thématiques.
-- Enrichir et automatiser l'évaluation du système avec Ragas.
-- Comparer plusieurs modèles d'embeddings.
-- Comparer différentes tailles de chunks et de chevauchement.
-- Ajouter une interface utilisateur dédiée.
-- Améliorer la gestion des erreurs et des limites de l'API NVIDIA.
-- Enrichir le jeu de questions annotées pour couvrir davantage de situations.
+```powershell
+docker compose logs -f
+```
+
+### 13.5. Arrêt des services
+
+```powershell
+docker compose down
+```
+
+La configuration exacte des services, des ports et des volumes est définie dans le fichier `docker-compose.yml`.
+
+## 14. Sources et ressources
+
+- [OpenAgenda](https://openagenda.com/) — source des événements.
+- [NVIDIA NIM](https://build.nvidia.com/) — accès au modèle de langage.
+- [LangChain](https://www.langchain.com/) — intégration des composants du système RAG.
+- [Sentence Transformers](https://www.sbert.net/) — génération des embeddings.
+- [FAISS](https://github.com/facebookresearch/faiss) — recherche vectorielle.
+- [FastAPI](https://fastapi.tiangolo.com/) — création de l'API REST.
+- [Pytest](https://docs.pytest.org/) — tests unitaires.
+- [Ragas](https://docs.ragas.io/) — évaluation des systèmes RAG.
+- [Docker](https://www.docker.com/) — conteneurisation.
+
+## 15. Perspectives d'amélioration
+
+Plusieurs améliorations peuvent être envisagées pour renforcer le projet :
+
+- Améliorer le classement des documents récupérés afin d'augmenter la Context Precision.
+- Optimiser le prompt pour obtenir des réponses plus directement adaptées aux questions.
+- Améliorer la pertinence des réponses pour les questions sans résultat documentaire.
+- Enrichir le jeu de test avec davantage de scénarios et de villes.
+- Ajouter des tests d'intégration avec une véritable base FAISS.
+- Comparer plusieurs modèles d'embeddings et de génération.
+- Mettre en place une réindexation automatique lorsque de nouveaux événements sont collectés.
+- Améliorer la gestion des erreurs de l'API et des services externes.
+- Ajouter une interface utilisateur pour faciliter l'utilisation du chatbot.
+- Mettre en place un suivi régulier des performances du système RAG.
 
 ## 16. Auteur
 
-Projet réalisé dans le cadre du parcours Data Scientist — Projet 7.
+Projet réalisé dans le cadre du projet Puls-Events.
 
-**Puls-Events : un assistant intelligent pour découvrir les événements culturels en Indre-et-Loire.**
+**Auteur :** Mansour Ndoye
+
+**Objectif :** développer un chatbot intelligent capable de rechercher et de présenter des événements à partir de données structurées, en s'appuyant sur une architecture RAG.
+

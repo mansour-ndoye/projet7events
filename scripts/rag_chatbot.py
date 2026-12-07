@@ -75,12 +75,16 @@ def load_vectorstore():
 
 def create_llm():
     """Initialise le modèle de langage NVIDIA."""
-    return ChatNVIDIA(
-        model="nvidia/nemotron-3-ultra-550b-a55b",
+    llm = ChatNVIDIA(
+        model="nvidia/nemotron-3.5-lightning-30b-a3b",
         temperature=0,
-        max_completion_tokens=400
+        max_completion_tokens=8192
     )
 
+    # Délai d'attente maximal de 90 secondes
+    llm._client.timeout = 90
+
+    return llm
 
 def build_context(documents):
     """Construit un contexte structuré contenant tous les événements."""
@@ -314,7 +318,7 @@ def is_exposition(document):
     return any(keyword in text for keyword in explicit_keywords)
 
 
-def filter_events(question, documents):
+def filter_events(question, documents, include_past_events=False):
     """Filtre les événements selon la date, la période et le thème demandés."""
 
     now = datetime.now(TIMEZONE)
@@ -446,10 +450,6 @@ def filter_events(question, documents):
             if not (next_monday <= event_day <= next_sunday):
                 continue
 
-        # Exclusion des événements passés par défaut
-        if not requested_range and not requested_date and not requested_year:
-            if event_date < now:
-                continue
 
         # Préparation du texte à analyser
         title = normalize_text(metadata.get("title", ""))
@@ -548,7 +548,13 @@ def search_by_city(question, vectorstore):
     return documents
 
 
-def ask_chatbot(question, vectorstore, llm):
+def ask_chatbot(
+    question,
+    vectorstore,
+    llm,
+    include_past_events=False,
+    generate_response=True
+):
     """Recherche les événements et génère une réponse fiable."""
 
     question_text = normalize_text(question)
@@ -609,7 +615,11 @@ def ask_chatbot(question, vectorstore, llm):
     # --------------------------------------------------
     # 2. FILTRAGE DES ÉVÉNEMENTS
     # --------------------------------------------------
-    documents = filter_events(question, documents)
+    documents = filter_events(
+        question,
+        documents,
+        include_past_events=include_past_events
+    )
 
     # Vérification de la pertinence du sujet pour les recherches par ville
     if city_documents is not None:
@@ -679,6 +689,9 @@ def ask_chatbot(question, vectorstore, llm):
     documents = remove_duplicate_events(documents)
 
     print(f"Après suppression des doublons : {len(documents)}")
+    # Mode recherche seule pour l'évaluation Ragas
+    if not generate_response:
+        return "", documents
 
     # Nombre total avant limitation
     total_events = len(documents)
@@ -763,7 +776,8 @@ def ask_chatbot(question, vectorstore, llm):
     # --------------------------------------------------
 
     # Construction du contexte et génération avec le LLM
-    context = build_context(documents)
+    # Limitation du contexte transmis au LLM
+    context = build_context(documents[:10])
 
     prompt = f"""
     Tu es un assistant spécialisé dans les événements culturels.
@@ -782,7 +796,7 @@ def ask_chatbot(question, vectorstore, llm):
     2. Utilise uniquement les informations présentes dans le contexte.
     3. N'invente aucun événement, aucune date, ville ou adresse.
     4. Ne présente que les événements correspondant à la question.
-    . Ne répète aucun événement.
+    5. Ne répète aucun événement.
     6. Si aucun événement ne correspond, indique-le clairement.
     7. N'ajoute pas d'informations absentes du contexte.
     8. Présente les événements de manière claire et concise.
@@ -790,9 +804,10 @@ def ask_chatbot(question, vectorstore, llm):
 
     # Vérification de la connexion au LLM
     # Génération de la réponse avec le LLM NVIDIA
+    print("Longueur du prompt :", len(prompt), "caractères")
+    print("Nombre de documents transmis :", len(documents[:10]))
     response = llm.invoke(prompt)
-
-    answer = response.content.strip()
+    answer = response.content.strip() if response.content else ""
 
     if not answer:
         answer = (
@@ -801,32 +816,6 @@ def ask_chatbot(question, vectorstore, llm):
         )
 
     return answer, documents
-    answer = (
-        f"{total_events} événement(s) trouvé(s).\n\n"
-        "Voici les événements proposés :\n\n"
-    )
-
-    for i, event in enumerate(events, start=1):
-
-        event_date = event["date"]
-
-        parsed_date = parse_event_date(event_date)
-
-        if parsed_date:
-            event_date = parsed_date.strftime("%d/%m/%Y à %Hh%M")
-
-        answer += (
-            f"{i}. **{event['title']}**\n"
-            f"   - Date : {event_date}\n"
-            f"   - Ville : {event['city']}\n"
-        )
-
-        if event["address"] and event["address"].strip().lower() != event["city"].strip().lower():
-            answer += f"   - Adresse : {event['address']}\n"
-
-        answer += "\n"
-
-    return answer.strip(), documents
 
 def main():
     print("=== CHATBOT RAG PULS-EVENTS ===")

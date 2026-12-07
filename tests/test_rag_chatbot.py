@@ -109,7 +109,7 @@ def test_create_llm():
         mock_llm.assert_called_once_with(
             model="nvidia/nemotron-3-ultra-550b-a55b",
             temperature=0,
-            max_completion_tokens=400
+            max_completion_tokens=2000
         )
 
 
@@ -139,3 +139,18 @@ def test_load_vectorstore():
         allow_dangerous_deserialization=True
     )
     assert result is fake_vectorstore
+
+
+def test_is_exposition_independent_of_event_date():
+    document = SimpleNamespace(
+        metadata={
+            "uid": "12832092",
+            "title": "Exposition - Stanley Greene, le parti de la révolte",
+            "date_begin": "2026-12-04 13:00:00+00:00",
+            "category": "",
+            "keywords": ""
+        },
+        page_content="Présentation du travail photographique de Stanley Greene."
+    )
+
+    assert rag.is_exposition(document) is True

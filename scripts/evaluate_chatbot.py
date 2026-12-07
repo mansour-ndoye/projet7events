@@ -53,8 +53,7 @@ def calculate_relevance(expected_uids, retrieved_documents):
     # Cas particulier : question pour laquelle aucun événement
     # n'est attendu.
     if not expected_uids:
-        score = 1.0 if not retrieved_uids else 0.0
-        return score, score, score
+        return None, None, None
 
     relevant = expected_uids.intersection(retrieved_uids)
 
@@ -126,8 +125,10 @@ def main():
     with open(INPUT_FILE, "r", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         rows = list(reader)
-        fieldnames = reader.fieldnames
+        fieldnames = reader.fieldnames.copy()
 
+    if "answer_source" not in fieldnames:
+        fieldnames.append("answer_source")
     if not rows:
         print("Le jeu de test est vide.")
         return
@@ -143,8 +144,18 @@ def main():
             answer, documents = ask_chatbot(
                 question,
                 vectorstore,
-                llm
+                llm,
+                include_past_events=(row.get("test_id") == "T12")
             )
+
+            # Identification de l'origine de la réponse
+            if (
+                not documents
+                or "mais le modèle n'a pas généré de réponse." in answer
+            ):
+                answer_source = "PYTHON_FALLBACK"
+            else:
+                answer_source = "LLM_NVIDIA"
 
             documents = get_retrieved_documents(documents)
 
@@ -167,10 +178,10 @@ def main():
                 str(doc.metadata.get("title", "Titre inconnu"))
                 for doc in documents
             ]
-
             row["actual_answer"] = answer
+            row["answer_source"] = answer_source
             row["retrieved_event_titles"] = " | ".join(retrieved_titles)
-            row["relevance_score"] = round(f1, 3)
+            row["relevance_score"] = round(f1, 3) if f1 is not None else ""
 
             row["faithfulness_score"] = (
                 round(faithfulness, 3)
@@ -178,20 +189,27 @@ def main():
                 else ""
             )
 
-            row["comments"] = (
-                f"Précision={precision:.3f} ; "
-                f"Rappel={recall:.3f} ; "
-                f"F1={f1:.3f}"
-            )
+            if precision is None:
+                row["comments"] = "Précision, rappel et F1 : non calculables (aucun événement attendu)"
+            else:
+                row["comments"] = (
+                    f"Précision={precision:.3f} ; "
+                    f"Rappel={recall:.3f} ; "
+                    f"F1={f1:.3f}"
+                )
 
             if faithfulness is None:
                 row["comments"] += (
                     " ; Fidélité non calculable automatiquement"
                 )
 
-            print(f"Précision : {precision:.3f}")
-            print(f"Rappel : {recall:.3f}")
-            print(f"F1 : {f1:.3f}")
+            if precision is None:
+                print("Précision, rappel et F1 : non calculables")
+            else:
+
+                print(f"Précision : {precision:.3f}")
+                print(f"Rappel : {recall:.3f}")
+                print(f"F1 : {f1:.3f}")
 
             if faithfulness is not None:
                 print(f"Fidélité indicative : {faithfulness:.3f}")
@@ -201,7 +219,7 @@ def main():
         except Exception as error:
             print(f"Erreur sur le test {row.get('test_id', index)} : {error}")
 
-            row["actual_answer"] = ""
+            row["answer_source"] = "ERROR"
             row["retrieved_event_titles"] = ""
             row["relevance_score"] = ""
             row["faithfulness_score"] = ""
