@@ -225,7 +225,6 @@ projet7events/
 ├── .env.example
 ├── .gitignore
 ├── Dockerfile
-├── docker-compose.yml
 ├── requirements.txt
 └── README.md
 ```
@@ -350,7 +349,7 @@ Il permet de transmettre une question au chatbot et de récupérer une réponse.
 Pour lancer l'API, utiliser la commande correspondant au module FastAPI du projet. Par exemple, si l'application est déclarée dans `main.py` :
 
 ```powershell
-uvicorn main:app --reload
+uvicorn api:app --reload
 ```
 
 La documentation interactive de l'API est alors accessible à l'adresse :
@@ -572,47 +571,37 @@ Les principaux fichiers utilisés sont :
 | `tests/resultats_ragas.csv` | Résultats des métriques Ragas |
 | `tests/precision_evenementielle.csv` | Analyse complémentaire de la précision et du rappel événementiels |
 
-## 13. Déploiement avec Docker
+## 13. D?ploiement avec Docker
 
-Le projet peut être exécuté dans un environnement conteneurisé grâce à Docker.
+Le projet dispose d'un `Dockerfile` permettant de construire une image Docker contenant l'application FastAPI et le syst?me RAG.
 
-Le conteneur héberge l'application FastAPI et le chatbot. L'index FAISS est conservé dans un volume persistant afin de ne pas perdre les données lors du redémarrage du conteneur.
-
-Le modèle NVIDIA reste accessible à distance via l'API NVIDIA.
+Le mod?le NVIDIA reste accessible ? distance via l'API NVIDIA. Il n'est pas ex?cut? dans le conteneur.
 
 ### 13.1. Construction de l'image
 
-À la racine du projet :
+? la racine du projet, ex?cuter :
 
 ```powershell
-docker compose build
+docker build -t puls-events .
 ```
 
-### 13.2. Démarrage des services
+### 13.2. D?marrage du conteneur
+
+Si le fichier `.env` contient la cl? API NVIDIA n?cessaire, lancer :
 
 ```powershell
-docker compose up -d
+docker run --env-file .env -p 8000:8000 puls-events
 ```
 
-### 13.3. Vérification des conteneurs
+L'API est accessible ? l'adresse `http://127.0.0.1:8000`.
 
-```powershell
-docker compose ps
-```
+La documentation interactive est disponible ? l'adresse `http://127.0.0.1:8000/docs`.
 
-### 13.4. Consultation des logs
+### 13.3. Arr?t du conteneur
 
-```powershell
-docker compose logs -f
-```
+Pour arr?ter le conteneur, utiliser `Ctrl + C` dans le terminal o? il est ex?cut?.
 
-### 13.5. Arrêt des services
-
-```powershell
-docker compose down
-```
-
-La configuration exacte des services, des ports et des volumes est définie dans le fichier `docker-compose.yml`.
+**Remarque :** le projet contient un `Dockerfile`, mais pas de fichier `docker-compose.yml`. Le d?ploiement document? ici utilise donc directement les commandes Docker.
 
 ## 14. Sources et ressources
 
