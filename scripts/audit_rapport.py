@@ -2,95 +2,55 @@
 import os
 from statistics import mean
 
-FILES = {
-    "evaluation": "tests/resultats_evaluation.csv",
-    "ragas": "tests/resultats_ragas.csv",
-    "evenementielle": "tests/precision_evenementielle.csv",
+FICHIER_RAGAS = "tests/resultats_ragas.csv"
+
+METRIQUES = {
+    "faithfulness_score_ragas": "Faithfulness",
+    "answer_relevancy_score": "Answer Relevancy",
+    "context_precision_score": "Context Precision",
+    "context_recall_score": "Context Recall",
 }
 
-def read_csv(path):
-    if not os.path.exists(path):
-        print(f"\nFICHIER INTROUVABLE : {path}")
-        return []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
-
-def number(value):
+def convertir_nombre(value):
     try:
+        if value is None or str(value).strip() == "":
+            return None
         return float(str(value).replace(",", "."))
     except (ValueError, TypeError):
         return None
 
-data = {name: read_csv(path) for name, path in FILES.items()}
+print("\n" + "=" * 60)
+print("AUDIT DE L'EVALUATION RAGAS")
+print("=" * 60)
 
-print("\n" + "=" * 65)
-print("1. EVALUATION CLASSIQUE")
-print("=" * 65)
+if not os.path.exists(FICHIER_RAGAS):
+    print(f"Fichier introuvable : {FICHIER_RAGAS}")
+    raise SystemExit(1)
 
-rows = data["evaluation"]
-if rows:
-    print("Nombre de lignes :", len(rows))
-    print("Colonnes :", list(rows[0].keys()))
-    for col in rows[0].keys():
-        values = [number(r.get(col)) for r in rows]
-        values = [v for v in values if v is not None]
-        if values and col != "test_id":
-            print(f"{col}: {len(values)} scores disponibles, moyenne = {mean(values):.3f}")
+with open(FICHIER_RAGAS, encoding="utf-8-sig", newline="") as fichier:
+    lignes = list(csv.DictReader(fichier))
 
-print("\n" + "=" * 65)
-print("2. EVALUATION RAGAS")
-print("=" * 65)
+if not lignes:
+    print("Le fichier Ragas ne contient aucun résultat.")
+    raise SystemExit(1)
 
-rows = data["ragas"]
-if rows:
-    print("Nombre de lignes :", len(rows))
-    columns = [
-        "faithfulness_score_ragas",
-        "answer_relevancy_score",
-        "context_precision_score",
-        "context_recall_score",
+print(f"\nNombre de questions évaluées : {len(lignes)}")
+
+for colonne, nom in METRIQUES.items():
+    valeurs = [
+        convertir_nombre(ligne.get(colonne))
+        for ligne in lignes
     ]
-    for col in columns:
-        values = [number(r.get(col)) for r in rows]
-        values = [v for v in values if v is not None]
-        if values:
-            print(f"{col}: {len(values)}/{len(rows)} scores, moyenne = {mean(values):.3f}")
-        else:
-            print(f"{col}: aucun score disponible")
+    valeurs = [valeur for valeur in valeurs if valeur is not None]
 
-    print("\nScores Ragas pour T01 à T05 :")
-    for r in rows:
-        if r.get("test_id") in {"T01", "T02", "T03", "T04", "T05"}:
-            print(
-                r.get("test_id"),
-                "| Precision :", r.get("context_precision_score"),
-                "| Recall :", r.get("context_recall_score")
-            )
-
-print("\n" + "=" * 65)
-print("3. PRECISION EVENEMENTIELLE")
-print("=" * 65)
-
-rows = data["evenementielle"]
-if rows:
-    print("Nombre de lignes :", len(rows))
-    for r in rows:
+    if valeurs:
         print(
-            r.get("test_id"),
-            "| attendus :", r.get("uid_attendus"),
-            "| contextes lus :", r.get("contextes_lus"),
-            "| identifiés :", r.get("contextes_identifies"),
-            "| pertinents :", r.get("contextes_pertinents"),
-            "| précision :", r.get("precision_evenementielle"),
-            "| rappel :", r.get("rappel_evenementiel")
+            f"{nom} : {len(valeurs)}/{len(lignes)} scores calculés, "
+            f"moyenne = {mean(valeurs):.3f}"
         )
+    else:
+        print(f"{nom} : aucun score disponible")
 
-    for col in ["precision_evenementielle", "rappel_evenementiel"]:
-        values = [number(r.get(col)) for r in rows]
-        values = [v for v in values if v is not None]
-        if values:
-            print(f"Moyenne {col} : {mean(values):.3f}")
-
-print("\n" + "=" * 65)
-print("FIN DE L'AUDIT")
-print("=" * 65)
+print("\n" + "=" * 60)
+print("FIN DE L'AUDIT RAGAS")
+print("=" * 60)

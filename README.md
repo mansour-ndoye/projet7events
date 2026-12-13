@@ -207,16 +207,14 @@ projet7events/
 │   ├── preprocess_events.py
 │   ├── build_vectorstore.py
 │   ├── rag_chatbot.py
-│   ├── evaluate_chatbot.py
 │   └── evaluate_ragas.py
 │
 ├── tests/
 │   ├── test_fetch_events.py
 │   ├── test_build_vectorstore.py
 │   ├── jeu_test_annote.csv
-│   ├── resultats_evaluation.csv
 │   ├── resultats_ragas.csv
-│   └── precision_evenementielle.csv
+│
 │
 ├── vectorstore/
 │   └── ...
@@ -483,93 +481,42 @@ Les scores Ragas dépendent du modèle utilisé comme juge et de la formulation 
 
 Les cinq questions sans contexte constituent également un cas particulier : elles ne permettent pas de calculer les métriques dépendant des contextes.
 
-### 12.5. Évaluation complémentaire de la récupération documentaire
+### 12.5. Bilan de l'exécution de l'évaluation
 
-Une évaluation complémentaire a été mise en place dans le script :
+L'évaluation Ragas a été exécutée sur les 20 questions du jeu de test.
 
-`scripts/evaluate_chatbot.py`
+Lors de cette exécution :
 
-Elle compare les identifiants des événements attendus avec les identifiants des événements récupérés.
+. 15 réponses ont été générées par le modèle NVIDIA.
 
-Cette méthode permet de calculer :
+. 5 questions n'ont obtenu aucun contexte documentaire et ont donné lieu à une réponse de repli Python.
 
-- La précision : proportion d'événements récupérés qui sont pertinents.
-- Le rappel : proportion d'événements attendus qui ont été retrouvés.
-- Le F1-score : moyenne harmonique de la précision et du rappel.
+. Aucune erreur d'évaluation n'a été relevée dans le fichier de résultats.
 
-Ces métriques sont calculées à partir des identifiants d'événements du jeu de test. Elles constituent des métriques complémentaires définies pour le projet et ne doivent pas être confondues avec les métriques Ragas.
+Les cinq questions sans contexte sont : T09, T11, T13, T19 et T20.
 
-Sur les 20 questions évaluées :
+### 12.6. Limites de l'évaluation
 
-| Type de résultat | Nombre |
-|---|---:|
-| Réponses générées par NVIDIA | 15 |
-| Réponses de repli Python | 5 |
-| Erreurs | 0 |
+Les métriques Ragas dépendent du modèle utilisé comme juge ainsi que de la formulation des réponses de référence. Les scores doivent donc être interprétés comme des indicateurs d'évaluation et non comme une mesure absolue de la qualité du chatbot.
 
-Les cinq réponses de repli correspondent aux questions pour lesquelles aucun document n'a été récupéré.
+Les métriques dépendant des contextes ne sont pas calculables pour les cinq questions n'ayant obtenu aucun contexte documentaire.
 
-Le F1-score moyen obtenu sur les **15 réponses générées par NVIDIA** est :
+Le score Answer Relevancy reste perfectible. Il constitue un axe d'amélioration pour le prompt et la génération des réponses.
 
-<badge color="success">F1 moyen : 0,960</badge>
+### 12.7. Fichiers liés à l'évaluation Ragas
 
-Ce score est calculé uniquement sur les 15 réponses LLM pour lesquelles la métrique est disponible. Il ne représente donc pas une moyenne sur les 20 questions.
+Fichier                           Rôle
 
-Les résultats individuels sont enregistrés dans :
+tests/jeu_test_annote.csv         Jeu de questions et réponses de référence
 
-`tests/resultats_evaluation.csv`
+scripts/evaluate_ragas.py         Exécution de l'évaluation avec Ragas
 
-### 12.6. Analyse détaillée des tests T01 à T05
+tests/resultats_ragas.csv         Résultats des quatre métriques Ragas
 
-Une analyse complémentaire a été réalisée sur les cinq premières questions du jeu de test.
+scripts/audit_rapport.py          Vérification des résultats Ragas et calcul des moyennes
 
-| Test | Ville | Événements attendus | Événements pertinents récupérés | Précision événementielle | Rappel |
-|---|---|---:|---:|---:|---:|
-| T01 | Tours | 7 | 7 | 0,778 | 1,000 |
-| T02 | Chinon | 3 | 3 | 0,750 | 1,000 |
-| T03 | Amboise | 2 | 2 | 1,000 | 1,000 |
-| T04 | Joué-lès-Tours | 4 | 4 | 1,000 | 1,000 |
-| T05 | Loches | 4 | 4 | 1,000 | 1,000 |
+L'évaluation présentée dans ce rapport repose exclusivement sur les quatre métriques Ragas : Faithfulness, Answer Relevancy, Context Precision et Context Recall.
 
-Les cinq tests présentent un rappel événementiel de 1,000 : tous les événements attendus ont été retrouvés.
-
-Les différences de précision sur T01 et T02 s'expliquent par la présence de quelques événements supplémentaires dans les résultats récupérés.
-
-Pour T03 et T05, la précision événementielle est de 1,000 alors que la métrique Context Precision de Ragas est de 0,000.
-
-Cette différence s'explique par le fait que les deux évaluations ne mesurent pas exactement la même chose :
-
-- L'évaluation événementielle compare directement les identifiants des événements attendus et récupérés.
-- Ragas évalue la pertinence des contextes par rapport à la réponse de référence, à l'aide d'un modèle juge.
-
-Les deux méthodes sont donc complémentaires.
-
-### 12.7. Évaluation de l'inclusion des événements passés
-
-Le test T12 vérifie le comportement du chatbot lorsque l'utilisateur demande à inclure les événements passés.
-
-Le résultat obtenu est :
-
-| Métrique | Résultat |
-|---|---:|
-| Précision événementielle | 1,000 |
-| Rappel événementiel | 1,000 |
-| F1-score | 1,000 |
-
-Ce résultat montre que le système retrouve correctement les événements attendus pour ce scénario de test.
-
-### 12.8. Fichiers liés à l'évaluation
-
-Les principaux fichiers utilisés sont :
-
-| Fichier | Rôle |
-|---|---|
-| `tests/jeu_test_annote.csv` | Jeu de questions et réponses de référence |
-| `scripts/evaluate_chatbot.py` | Évaluation complémentaire des réponses et de la récupération |
-| `tests/resultats_evaluation.csv` | Résultats de l'évaluation du chatbot |
-| `scripts/evaluate_ragas.py` | Évaluation avec Ragas |
-| `tests/resultats_ragas.csv` | Résultats des métriques Ragas |
-| `tests/precision_evenementielle.csv` | Analyse complémentaire de la précision et du rappel événementiels |
 
 ## 13. D?ploiement avec Docker
 
