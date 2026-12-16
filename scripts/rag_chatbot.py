@@ -384,15 +384,33 @@ def filter_events(question, documents, include_past_events=False):
         "patrimoine": {
             "question": ["patrimoine", "historique", "monument"],
             "event": [
-                "patrimoine", "historique", "monument",
-                "chateau", "abbaye", "eglise", "musee"
+                "patrimoine",
+                "patrimoine historique",
+                "patrimoine culturel",
+                "monument historique",
+                "site historique",
+                "chateau",
+                "abbaye",
+                "eglise",
+                "cathedrale",
+                "chapelle",
+                "musee",
+                "site patrimonial"
             ]
         },
         "visite": {
             "question": ["visite", "visites", "visiter"],
             "event": [
-                "visite", "visites", "visite guidee",
-                "visite libre", "parcours de visite"
+                "visite guidee",
+                "visite libre",
+                "parcours de visite",
+                "visite du chateau",
+                "visite du musee",
+                "visite du monument",
+                "visite du patrimoine",
+                "visite touristique",
+                "visite culturelle",
+                "visite historique"
             ]
         },
         "jeune_public": {
@@ -427,6 +445,11 @@ def filter_events(question, documents, include_past_events=False):
             continue
 
         event_day = event_date.date()
+        today = now.date()
+
+        # Exclure les événements passés sauf demande explicite
+        if not include_past_events and event_day < today:
+            continue
 
         # Filtrage par période
         if requested_range:
@@ -455,8 +478,20 @@ def filter_events(question, documents, include_past_events=False):
         title = normalize_text(metadata.get("title", ""))
         category = normalize_text(metadata.get("category", ""))
         keywords = normalize_text(metadata.get("keywords", ""))
+        description = normalize_text(metadata.get("description", ""))
+        long_description = normalize_text(metadata.get("long_description", ""))
+        page_content = normalize_text(document.page_content or "")
 
-        event_text = f"{title} {category} {keywords}"
+
+        event_text = " ".join([
+            title,
+            category,
+            keywords,
+            description,
+            long_description,
+            page_content
+        ])
+
 
         # Filtrage selon le thème demandé
         if requested_theme:
@@ -467,10 +502,30 @@ def filter_events(question, documents, include_past_events=False):
             else:
                 event_keywords = theme_filters[requested_theme]["event"]
 
-                if not any(
-                    keyword in event_text
-                    for keyword in event_keywords
-                ):
+                if requested_theme == "patrimoine":
+                    strong_terms = [
+                        "patrimoine",
+                        "monument historique",
+                        "site historique",
+                        "site patrimonial",
+                        "patrimoine culturel",
+                        "patrimoine historique"
+                    ]
+                    identity_text = " ".join([title, category, keywords])
+                    weak_terms = [
+                        "chateau", "abbaye", "eglise",
+                        "cathedrale", "chapelle", "musee"
+                    ]
+                    matches_theme = (
+                        any(term in event_text for term in strong_terms)
+                        or any(term in identity_text for term in weak_terms)
+                    )
+                else:
+                    matches_theme = any(
+                        keyword in event_text for keyword in event_keywords
+                    )
+
+                if not matches_theme:
                     continue
 
         filtered.append(document)
@@ -547,6 +602,30 @@ def search_by_city(question, vectorstore):
 
     return documents
 
+def requests_past_events(question):
+    """Détecte si l'utilisateur demande explicitement des événements passés."""
+
+    question_text = normalize_text(question)
+
+    past_indicators = [
+        "evenements passes",
+        "evenements passés",
+        "evenements qui ont eu lieu",
+        "evenements ayant eu lieu",
+        "evenements qui se sont deroules",
+        "evenements qui se sont produits",
+        "evenements precedents",
+        "evenements de l'annee derniere",
+        "evenements de l'an dernier",
+        "historique des evenements",
+        "quels evenements ont eu lieu",
+        "quelles manifestations ont eu lieu"
+    ]
+
+    return any(
+        indicator in question_text
+        for indicator in past_indicators
+    )
 
 def ask_chatbot(
     question,
@@ -558,6 +637,9 @@ def ask_chatbot(
     """Recherche les événements et génère une réponse fiable."""
 
     question_text = normalize_text(question)
+    # Autoriser les événements passés si la demande le précise
+    if requests_past_events(question):
+        include_past_events = True
 
     # Détection des critères temporels
     year_requested = bool(re.search(r"\b20\d{2}\b", question_text))
@@ -602,9 +684,26 @@ def ask_chatbot(
         # Recherche vectorielle classique
         index = getattr(vectorstore, "index", None)
 
+        theme_search_terms = [
+            "musique", "musical", "concert", "recital",
+            "spectacle", "theatre", "comedie", "cirque",
+            "exposition", "expo",
+            "emploi", "travail", "recrutement",
+            "formation", "formations", "se former",
+            "patrimoine", "historique", "monument",
+            "visite", "visites", "visiter",
+            "famille", "familial", "enfant", "enfants"
+        ]
+
+        theme_requested = any(
+            term in question_text for term in theme_search_terms
+        )
+
         k = (
             index.ntotal
-            if broad_filtered_search and index is not None
+            if index is not None and (
+                broad_filtered_search or theme_requested
+            )
             else 50
         )
 
@@ -643,8 +742,18 @@ def ask_chatbot(
             "famille", "familial", "enfant", "enfants"
         }
 
+        import unicodedata
+
+        def fold_accents(value):
+            return (
+                unicodedata.normalize("NFKD", str(value))
+                .encode("ascii", "ignore")
+                .decode("ascii")
+                .lower()
+            )
+
         question_terms = set(
-            re.findall(r"\b[a-z0-9]+\b", question_text)
+            re.findall(r"[a-z0-9]+", fold_accents(question_text))
         )
 
         city_terms = set()
@@ -671,11 +780,17 @@ def ask_chatbot(
                         str(metadata.get("title", "")),
                         str(metadata.get("category", "")),
                         str(metadata.get("keywords", "")),
-                        str(document.page_content)
+                        str(metadata.get("description", "")),
+                        str(metadata.get("long_description", "")),
+                        str(document.page_content or "")
                     ])
                 )
 
-                if any(term in event_text for term in specific_terms):
+                event_terms = set(
+                    re.findall(r"[a-z0-9]+", fold_accents(event_text))
+                )
+
+                if specific_terms.intersection(event_terms):
                     relevant_documents.append(document)
 
             documents = relevant_documents

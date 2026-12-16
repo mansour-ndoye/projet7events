@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 TEST_FILE = ROOT / "tests" / "jeu_test_annote.csv"
 EVENTS_FILE = ROOT / "data" / "events_clean.csv"
-OUTPUT_FILE = ROOT / "tests" / "resultats_ragas.csv"
+OUTPUT_FILE = ROOT / "tests" / "resultats_ragas_16-12-2026.csv"
 
 
 def split_values(value):
@@ -152,13 +152,21 @@ def ask_chatbot_with_retry(
 
     for attempt in range(1, max_attempts + 1):
         try:
-            return ask_chatbot(
+            answer, documents = ask_chatbot(
                 question,
                 vectorstore,
                 llm,
                 include_past_events=include_past_events,
                 generate_response=generate_response,
             )
+
+            if (
+                generate_response
+                and "mais le modèle n'a pas généré de réponse" in answer.casefold()
+            ):
+                raise ValueError("Le modèle NVIDIA a renvoyé une réponse vide.")
+
+            return answer, documents
 
         except Exception as error:
             if attempt == max_attempts:
@@ -172,73 +180,6 @@ def ask_chatbot_with_retry(
             )
 
             time.sleep(wait_time)
-
-
-async def reevaluate_t10_faithfulness():
-
-    import pandas as pd
-
-    load_dotenv(ROOT / ".env")
-
-    api_key = os.environ.get("NVIDIA_API_KEY")
-
-    if not api_key:
-        raise ValueError("NVIDIA_API_KEY introuvable.")
-
-    df = pd.read_csv(OUTPUT_FILE)
-
-    row_index = df.index[df["test_id"] == "T10"][0]
-    row = df.loc[row_index]
-
-    contexts = json.loads(row["ragas_retrieved_contexts"])
-    answer = row["actual_answer"]
-    question = row["question"]
-
-    print("Réévaluation de Faithfulness pour T10...")
-    print("Contextes utilisés :", min(3, len(contexts)))
-
-    nvidia_client = OpenAI(
-        base_url="https://integrate.api.nvidia.com/v1",
-        api_key=api_key,
-    )
-
-    evaluator_llm = llm_factory(
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
-        provider="openai",
-        client=nvidia_client,
-        mode=Mode.JSON,
-        temperature=0.0,
-        max_tokens=8192,
-    )
-
-    metric = Faithfulness(llm=evaluator_llm)
-
-    reduced_contexts = [
-        context[:500] for context in contexts[:3]
-    ]
-
-    score, error = await calculate_metric(
-        metric,
-        user_input=question,
-        response=answer,
-        retrieved_contexts=reduced_contexts,
-    )
-
-    if error:
-        print("Échec :", error)
-        return
-
-    df.loc[row_index, "faithfulness_score_ragas"] = score
-    df.loc[row_index, "faithfulness_score_ragas_error"] = ""
-
-    df.to_csv(
-        OUTPUT_FILE,
-        index=False,
-        encoding="utf-8-sig",
-    )
-
-    print("Nouveau score Faithfulness T10 :", score)
-    print("CSV sauvegardé.")
 
 
 async def main():
@@ -518,9 +459,7 @@ async def main():
             "faithfulness_score_ragas": {
                 "user_input": question,
                 "response": answer,
-                "retrieved_contexts": [
-                    context[:500] for context in contexts[:3]
-                ] if test_id == "T10" else contexts,
+                "retrieved_contexts": contexts,
             },
 
             "answer_relevancy_score": {

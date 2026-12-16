@@ -207,14 +207,15 @@ projet7events/
 │   ├── preprocess_events.py
 │   ├── build_vectorstore.py
 │   ├── rag_chatbot.py
+│   ├── evaluate_chatbot.py
 │   └── evaluate_ragas.py
 │
 ├── tests/
 │   ├── test_fetch_events.py
 │   ├── test_build_vectorstore.py
 │   ├── jeu_test_annote.csv
-│   ├── resultats_ragas.csv
-│
+│   ├── resultats_evaluation.csv
+│   └── resultats_ragas_16-12-2026.csv
 │
 ├── vectorstore/
 │   └── ...
@@ -271,21 +272,15 @@ pip install -r requirements.txt
 
 ## 8. Configuration des variables d'environnement
 
-Le projet nécessite des clés d'accès pour les services externes.
+Le chatbot utilise l'API NVIDIA pour générer les réponses à partir des événements récupérés.
 
-Créer un fichier `.env` à la racine du projet en s'appuyant sur `.env.example`.
+Créer un fichier .env à la racine du projet et y renseigner la clé API NVIDIA :
 
-Exemple :
-
-```env
 NVIDIA_API_KEY=votre_cle_api_nvidia
-OPENAGENDA_API_KEY=votre_cle_api_openagenda
-```
 
-Les noms des variables doivent correspondre à ceux utilisés dans le code du projet.
+La collecte des événements utilise l'API publique OpenDataSoft associée aux données OpenAgenda. Aucune clé API OpenAgenda n'est nécessaire dans le script actuel.
 
-**Important :** le fichier `.env` contient des informations confidentielles. Il ne doit jamais être publié sur GitHub.
-
+Important : le fichier .env contient des informations confidentielles. Il ne doit jamais être publié sur GitHub. Il est exclu du dépôt grâce au fichier .gitignore
 ## 9. Exécution du pipeline de données
 
 Les scripts doivent être exécutés dans l'ordre suivant.
@@ -403,152 +398,172 @@ Un avertissement de dépréciation concerne l'évolution de certaines intégrati
 
 Une évaluation du système RAG a été réalisée à partir d'un jeu de 20 questions annotées, disponible dans :
 
-`tests/jeu_test_annote.csv`
+tests/jeu_test_annote.csv
 
 Le script utilisé est :
 
-`scripts/evaluate_ragas.py`
+scripts/evaluate_ragas.py
 
 Pour chaque question, le protocole consiste à :
 
 1. Récupérer les documents pertinents dans la base vectorielle.
+
 2. Actualiser les contextes utilisés pour l'évaluation.
+
 3. Générer une réponse avec le chatbot lorsque des documents sont disponibles.
+
 4. Utiliser une réponse de repli Python lorsque le système ne récupère aucun document.
+
 5. Évaluer les réponses et les contextes avec Ragas.
 
 Le modèle utilisé comme juge est :
 
-`nvidia/nemotron-3.5-lightning-30b-a3b`
+nvidia/nemotron-3-ultra-550b-a55b
 
 Les métriques évaluées sont :
 
-- **Faithfulness** : mesure dans quelle mesure la réponse est fidèle aux informations contenues dans le contexte.
-- **Answer Relevancy** : mesure la pertinence de la réponse par rapport à la question.
-- **Context Precision** : mesure la pertinence des contextes récupérés.
-- **Context Recall** : mesure la capacité des contextes récupérés à couvrir les informations attendues.
+**Faithfulness :** mesure dans quelle mesure la réponse est fidèle aux informations contenues dans le contexte.
+
+**Answer Relevancy :** mesure la pertinence de la réponse par rapport à la question.
+
+**Context Precision :** mesure la pertinence des contextes récupérés.
+
+**Context Recall :** mesure la capacité des contextes récupérés à couvrir les informations attendues.
 
 Le protocole utilise au maximum 10 contextes, avec une limite générale de 1 200 caractères par contexte.
 
-**Cas particulier :** pour le calcul de Faithfulness du test T10, seuls les trois premiers contextes sont utilisés, avec une limite de 500 caractères chacun.
-
 Les résultats sont enregistrés dans :
 
-`tests/resultats_ragas.csv`
+tests/resultats_ragas_16-12-2026.csv
 
 ### 12.3. Résultats de l'évaluation Ragas
 
-L'exécution complète a porté sur les 20 questions du jeu de test.
+Une nouvelle exécution complète du protocole Ragas a été réalisée le 16 décembre 2026 sur les 20 questions du jeu de test.
 
-Les résultats moyens obtenus sont les suivants :
-
-| Métrique | Nombre de scores calculés | Moyenne |
+| Métrique Ragas | Scores calculés | Moyenne |
 |---|---:|---:|
-| Faithfulness | 15/20 | 0,738 |
-| Answer Relevancy | 20/20 | 0,318 |
-| Context Precision | 15/20 | 0,595 |
-| Context Recall | 15/20 | 0,939 |
+| Faithfulness | 12/20 | 0,8542 |
+| Answer Relevancy | 20/20 | 0,2718 |
+| Context Precision | 11/20 | 0,4715 |
+| Context Recall | 11/20 | 0,8034 |
 
-Les métriques dépendant des contextes n'ont pas pu être calculées pour cinq questions : T09, T11, T13, T19 et T20, car aucun contexte documentaire n'a été récupéré.
+Les moyennes sont calculées uniquement sur les questions pour lesquelles les données nécessaires sont disponibles. Une métrique non calculée est laissée vide dans le fichier de résultats et ne doit pas être interprétée comme un score nul.
 
-En revanche, Answer Relevancy a été calculée pour les 20 questions. Les cinq questions sans contexte obtiennent un score de 0.
+Les quatre colonnes d'erreur du fichier de résultats ne contiennent aucune erreur pour cette exécution.
 
-Aucune erreur d'évaluation n'a été relevée dans les colonnes d'erreur du fichier de résultats.
+Fichier de résultats : `tests/resultats_ragas_16-12-2026.csv`
+
+Les résultats antérieurs ont été conservés dans des fichiers de sauvegarde.
 
 ### 12.4. Analyse des résultats Ragas
 
-**Faithfulness : 0,738**
+**Faithfulness : 0,8542**
 
-Le score indique que les réponses générées sont globalement cohérentes avec les informations contenues dans les contextes récupérés. Il reste toutefois possible d'améliorer la fidélité des réponses, notamment en renforçant la sélection des documents et la construction du contexte.
+Les réponses évaluées sont globalement fidèles aux informations présentes dans les contextes récupérés. Ce résultat doit être nuancé : la métrique n'a été calculée que pour 12 questions sur 20 et dépend du modèle utilisé comme juge.
 
-**Answer Relevancy : 0,318**
+**Answer Relevancy : 0,2718**
 
-Ce résultat montre une pertinence encore perfectible des réponses par rapport aux questions. Certaines réponses peuvent contenir des informations utiles sans répondre suffisamment directement à la demande formulée.
+Il s'agit du principal axe d'amélioration. Les réponses ne sont pas toujours suffisamment pertinentes ou directement adaptées aux questions. Le prompt, la sélection des événements et la formulation des réponses pourront être améliorés.
 
-Ce point constitue un axe d'amélioration important pour le prompt et la génération.
+**Context Precision : 0,4715**
 
-**Context Precision : 0,595**
+La pertinence des documents récupérés reste perfectible. Certains documents transmis au modèle peuvent être moins utiles pour répondre précisément à la question.
 
-La précision des contextes récupérés est intermédiaire. Certains documents pertinents sont accompagnés de documents moins utiles, ce qui peut réduire la précision globale.
+Ce score doit être interprété avec prudence. Pour T18, plusieurs documents correspondent collectivement aux événements attendus, mais la comparaison de chaque contexte avec une référence regroupant plusieurs événements peut pénaliser la métrique.
 
-**Context Recall : 0,939**
+**Context Recall : 0,8034**
 
-Le rappel des contextes est élevé. Le système récupère donc une grande partie des informations attendues dans les questions pour lesquelles cette métrique est calculable.
+Les contextes récupérés couvrent une part importante des informations attendues pour les questions disposant de références exploitables. Certains événements attendus restent toutefois absents des résultats.
 
-**Limite de l'évaluation**
+**Limites de l'évaluation**
 
-Les scores Ragas dépendent du modèle utilisé comme juge et de la formulation des réponses de référence. Ils doivent donc être interprétés comme des indicateurs d'évaluation et non comme une mesure absolue de la qualité du chatbot.
+Les scores Ragas dépendent notamment du modèle utilisé comme juge, de la formulation des réponses et de la qualité des références annotées. Ils constituent des indicateurs et non une mesure absolue de la qualité du chatbot.
 
-Les cinq questions sans contexte constituent également un cas particulier : elles ne permettent pas de calculer les métriques dépendant des contextes.
+Les métriques dépendant des contextes ne sont calculées que lorsque les contextes et les références nécessaires sont disponibles. Les moyennes ne portent donc pas systématiquement sur les 20 questions.
 
-### 12.5. Bilan de l'exécution de l'évaluation
+### 12.5. Diagnostic complémentaire de la récupération documentaire
 
-L'évaluation Ragas a été exécutée sur les 20 questions du jeu de test.
+Une évaluation complémentaire du chatbot a été réalisée à l'aide du script `scripts/evaluate_chatbot.py`.
 
-Lors de cette exécution :
+Ce diagnostic distingue les réponses générées par le modèle NVIDIA, les réponses de repli Python lorsque aucun document n'est récupéré, les réponses vides du modèle et les erreurs d'exécution.
 
-. 15 réponses ont été générées par le modèle NVIDIA.
+Cette classification permet de comprendre les situations dans lesquelles le chatbot ne produit pas de réponse générée par le modèle. Elle constitue un diagnostic de fonctionnement et ne remplace pas les quatre métriques Ragas retenues pour évaluer la qualité du chatbot.
 
-. 5 questions n'ont obtenu aucun contexte documentaire et ont donné lieu à une réponse de repli Python.
+Résultats : `tests/resultats_evaluation.csv`
 
-. Aucune erreur d'évaluation n'a été relevée dans le fichier de résultats.
+### 12.6. Analyse des questions sans document récupéré
 
-Les cinq questions sans contexte sont : T09, T11, T13, T19 et T20.
+Lors de l'évaluation classique du 15 décembre 2026, quatre questions sur vingt ont donné lieu à une réponse de repli Python, car aucun document correspondant n'a été récupéré.
 
-### 12.6. Limites de l'évaluation
+Les questions concernées étaient :
 
-Les métriques Ragas dépendent du modèle utilisé comme juge ainsi que de la formulation des réponses de référence. Les scores doivent donc être interprétés comme des indicateurs d'évaluation et non comme une mesure absolue de la qualité du chatbot.
+- T11 : recherche d'événements liés au patrimoine. Aucun événement correspondant aux critères de recherche n'a été identifié dans le corpus.
+- T13 : recherche de visites. Aucun événement correspondant n'a été retrouvé.
+- T19 : recherche d'événements liés à l'emploi à Chinon. Aucun événement correspondant n'a été retrouvé.
+- T20 : recherche d'une compétition fictive de fusées intergalactiques à Tours. Aucun résultat n'est attendu.
 
-Les métriques dépendant des contextes ne sont pas calculables pour les cinq questions n'ayant obtenu aucun contexte documentaire.
+Lors d'une exécution précédente, cinq erreurs de communication avec l'API NVIDIA avaient empêché certaines générations alors que des documents avaient été récupérés. Après vérification de la connectivité réseau et une nouvelle exécution, ces erreurs transitoires ne se sont pas reproduites.
 
-Le score Answer Relevancy reste perfectible. Il constitue un axe d'amélioration pour le prompt et la génération des réponses.
+Il convient donc de distinguer l'absence de documents pertinents dans le corpus des erreurs temporaires de communication avec le modèle.
 
-### 12.7. Fichiers liés à l'évaluation Ragas
+### 12.7. Vérification de l'inclusion des événements passés
 
-Fichier                           Rôle
+Le test T12 vérifie le comportement du chatbot lorsqu'une demande porte sur les expositions et l'inclusion des événements passés.
 
-tests/jeu_test_annote.csv         Jeu de questions et réponses de référence
+Ce scénario permet de contrôler que la recherche documentaire tient compte du paramètre d'inclusion des événements passés et que les événements correspondants peuvent être transmis au modèle.
 
-scripts/evaluate_ragas.py         Exécution de l'évaluation avec Ragas
+Ce test constitue une vérification fonctionnelle complémentaire.
 
-tests/resultats_ragas.csv         Résultats des quatre métriques Ragas
+### 12.8. Fichiers liés à l'évaluation
 
-scripts/audit_rapport.py          Vérification des résultats Ragas et calcul des moyennes
+| Fichier | Rôle |
+|---|---|
+| `tests/jeu_test_annote.csv` | Jeu de questions et références annotées |
+| `scripts/evaluate_chatbot.py` | Diagnostic du fonctionnement du chatbot |
+| `tests/resultats_evaluation.csv` | Résultats du diagnostic complémentaire |
+| `scripts/evaluate_ragas.py` | Évaluation avec les quatre métriques Ragas |
+| `tests/resultats_ragas_16-12-2026.csv` | Résultats de la nouvelle évaluation Ragas |
 
-L'évaluation présentée dans ce rapport repose exclusivement sur les quatre métriques Ragas : Faithfulness, Answer Relevancy, Context Precision et Context Recall.
+## 13. Construction de l'image
 
+Le projet peut être exécuté dans un conteneur Docker à partir du Dockerfile fourni à la racine du dépôt.
 
-## 13. D?ploiement avec Docker
-
-Le projet dispose d'un `Dockerfile` permettant de construire une image Docker contenant l'application FastAPI et le syst?me RAG.
-
-Le mod?le NVIDIA reste accessible ? distance via l'API NVIDIA. Il n'est pas ex?cut? dans le conteneur.
-
+L'image repose sur Python 3.11 et installe les dépendances définies dans requirements.txt. Elle lance l'API FastAPI avec Uvicorn.
 ### 13.1. Construction de l'image
 
-? la racine du projet, ex?cuter :
+Depuis la racine du projet, exécuter :
 
-```powershell
-docker build -t puls-events .
-```
+docker build -t puls-events
 
-### 13.2. D?marrage du conteneur
+### 13.2. Lancement du conteneur
 
-Si le fichier `.env` contient la cl? API NVIDIA n?cessaire, lancer :
+L'index FAISS est exclu de l'image par le fichier .dockerignore. Il doit donc être monté depuis le répertoire local au démarrage du conteneur.
 
-```powershell
-docker run --env-file .env -p 8000:8000 puls-events
-```
+docker run --rm --name puls-events-api --env-file .env -p 8000:8000 -v "${PWD}/vectorstore:/app/vectorstore" puls-events
 
-L'API est accessible ? l'adresse `http://127.0.0.1:8000`.
+Cette commande :
 
-La documentation interactive est disponible ? l'adresse `http://127.0.0.1:8000/docs`.
+transmet les variables d'environnement définies dans .env ;
 
-### 13.3. Arr?t du conteneur
+rend l'API accessible sur le port 8000 ;
 
-Pour arr?ter le conteneur, utiliser `Ctrl + C` dans le terminal o? il est ex?cut?.
+monte le dossier local vectorstore dans le conteneur afin que l'API puisse accéder à l'index FAISS.
 
-**Remarque :** le projet contient un `Dockerfile`, mais pas de fichier `docker-compose.yml`. Le d?ploiement document? ici utilise donc directement les commandes Docker.
+### 13.3. Accès à l'API
+
+Une fois le conteneur démarré, la documentation interactive de l'API est accessible à l'adresse :
+
+http://localhost:8000/docs
+
+Le projet utilise un Dockerfile autonome. Le conteneur est lancé directement avec `docker run`, sans Docker Compose.
+
+### 13.4. Consultation des logs
+
+Les logs de l'API s'affichent directement dans le terminal utilisé pour lancer le conteneur.
+
+### 13.5. Arrêt du conteneur
+
+Pour arrêter le conteneur, utiliser `Ctrl+C` dans ce terminal. L'option `--rm` de la commande de lancement supprime automatiquement le conteneur à son arrêt.
 
 ## 14. Sources et ressources
 
@@ -584,4 +599,3 @@ Projet réalisé dans le cadre du projet Puls-Events.
 **Auteur :** Mansour Ndoye
 
 **Objectif :** développer un chatbot intelligent capable de rechercher et de présenter des événements à partir de données structurées, en s'appuyant sur une architecture RAG.
-

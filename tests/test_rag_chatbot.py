@@ -10,7 +10,7 @@ def make_document(title="Concert à Tours"):
     return SimpleNamespace(
         metadata={
             "title": title,
-            "date_begin": "2026-12-15",
+            "date_begin": "2027-01-15",
             "city": "Tours",
             "address": "Place Plumereau"
         },
@@ -24,7 +24,7 @@ def test_build_context():
     context = rag.build_context([document])
 
     assert "Concert à Tours" in context
-    assert "2026-12-15" in context
+    assert "2027-01-15" in context
     assert "Tours" in context
     assert "Place Plumereau" in context
     assert "événement musical" in context
@@ -107,9 +107,9 @@ def test_create_llm():
         rag.create_llm()
 
         mock_llm.assert_called_once_with(
-            model="nvidia/nemotron-3-ultra-550b-a55b",
+            model="nvidia/nemotron-3.5-lightning-30b-a3b",
             temperature=0,
-            max_completion_tokens=2000
+            max_completion_tokens=8192
         )
 
 
