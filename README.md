@@ -69,9 +69,32 @@ L'architecture repose sur une chaîne de traitement en plusieurs étapes :
 
 ### 4.2. Schéma d'architecture
 
-Le schéma d'architecture du projet est disponible dans le dossier `docs`.
+Le schéma d'architecture du projet est :
 
-![Schéma d'architecture du projet](docs/diagramme-dec.png)
+```text
+OpenAgenda API
+Source des événements culturels
+        ↓
+Collecte et préparation
+Récupération, filtrage et nettoyage des événements
+        ↓
+Découpage et vectorisation
+Chunks et embeddings avec Sentence Transformers
+        ↓
+Base vectorielle FAISS
+Stockage et recherche sémantique
+        ↓
+Question de l'utilisateur
+API REST FastAPI — endpoint /ask
+        ↓
+Recherche des documents pertinents
+Récupération du contexte depuis FAISS
+        ↓
+Génération de la réponse par le LLM
+```
+Évaluation indépendante avec Ragas
+
+Jeu de 20 questions annotées, réponses générées, modèle juge et quatre métriques : Faithfulness, Answer Relevancy, Context Precision et Context Recall.
 
 ### 4.3. Pipeline de traitement des données
 
@@ -215,7 +238,8 @@ projet7events/
 │   ├── test_build_vectorstore.py
 │   ├── jeu_test_annote.csv
 │   ├── resultats_evaluation.csv
-│   └── resultats_ragas_16-12-2026.csv
+│   ├── resultats_ragas_16-12-2026.csv
+│   └── resultats_ragas_18-12-2026.csv
 │
 ├── vectorstore/
 │   └── ...
@@ -453,7 +477,22 @@ Les quatre colonnes d'erreur du fichier de résultats ne contiennent aucune erre
 
 Fichier de résultats : `tests/resultats_ragas_16-12-2026.csv`
 
-Les résultats antérieurs ont été conservés dans des fichiers de sauvegarde.
+### Les résultats antérieurs ont été conservés dans des fichiers de sauvegarde.
+
+
+Résultats de l'évaluation après amélioration du prompt
+
+Une nouvelle évaluation a été réalisée sur les 20 questions du jeu de test annoté, après amélioration du prompt de génération.
+
+Métrique Ragas       Score moyen        Nombre de questions évaluées
+
+Faithfulness          0,8978            11/20
+
+Answer Relevancy	  0,2406			20/20
+
+Context Precision	  0,5644			10/20
+
+Context Recall        0,8600			10/20
 
 ### 12.4. Analyse des résultats Ragas
 
@@ -557,11 +596,27 @@ http://localhost:8000/docs
 
 Le projet utilise un Dockerfile autonome. Le conteneur est lancé directement avec `docker run`, sans Docker Compose.
 
-### 13.4. Consultation des logs
+### 13.4. Vérification du fonctionnement sous Docker
+
+La construction et le lancement du conteneur Docker ont été testés avec succès.
+
+Après le démarrage du conteneur, le système RAG s'est chargé correctement et le serveur Uvicorn a démarré sur le port 8000.
+
+Un test de l'endpoint POST /ask a été réalisé depuis la documentation interactive Swagger (/docs), avec la question :
+
+« Quels événements sont proposés à Tours ? »
+
+L'API a renvoyé une réponse contenant deux événements correspondant à la recherche, accompagnés de leurs dates, adresses, descriptions et sources documentaires.
+
+Ce test valide le fonctionnement de l'API FastAPI et son intégration avec le système RAG dans l'environnement Docker.
+
+Résultat : test fonctionnel réussi.
+
+### 13.5. Consultation des logs
 
 Les logs de l'API s'affichent directement dans le terminal utilisé pour lancer le conteneur.
 
-### 13.5. Arrêt du conteneur
+### 13.6. Arrêt du conteneur
 
 Pour arrêter le conteneur, utiliser `Ctrl+C` dans ce terminal. L'option `--rm` de la commande de lancement supprime automatiquement le conteneur à son arrêt.
 

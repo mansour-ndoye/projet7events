@@ -907,15 +907,25 @@ def ask_chatbot(
     {context}
 
     Consignes obligatoires :
-    1. Réponds en français.
-    2. Utilise uniquement les informations présentes dans le contexte.
-    3. N'invente aucun événement, aucune date, ville ou adresse.
-    4. Ne présente que les événements correspondant à la question.
-    5. Ne répète aucun événement.
-    6. Si aucun événement ne correspond, indique-le clairement.
-    7. N'ajoute pas d'informations absentes du contexte.
-    8. Présente les événements de manière claire et concise.
-    """
+    1. Réponds toujours en français.
+    2. Réponds directement à la question de l'utilisateur.
+    3. Utilise uniquement les informations présentes dans le contexte.
+    4. N'invente aucun événement, aucune date, ville, adresse ou information.
+    5. Sélectionne uniquement les événements qui correspondent précisément à la demande.
+    6. Adapte ta réponse au type de question :
+    - Si l'utilisateur demande des événements, présente les événements correspondants.
+    - S'il demande une date, donne la date.
+    - S'il demande un lieu, donne le lieu.
+    - S'il demande un tarif, donne le tarif disponible.
+    - S'il demande une description, présente la description disponible.
+    7. Si plusieurs événements correspondent, présente-les sous forme de liste.
+    8. Ne répète aucun événement.
+    9. Ne donne pas d'informations générales sans rapport direct avec la question.
+    10. Si une information demandée est absente du contexte, indique-le clairement.
+    11. Si aucun événement ne correspond à la question, indique qu'aucun événement correspondant n'a été trouvé.
+    12. Privilégie des réponses précises, utiles et concises.
+    13. N'ajoute aucune introduction inutile et ne répète pas la question.
+"""
 
     # Vérification de la connexion au LLM
     # Génération de la réponse avec le LLM NVIDIA
