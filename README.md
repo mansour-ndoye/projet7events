@@ -154,7 +154,7 @@ Lorsque aucun document pertinent n'est disponible, le système peut fournir un m
 Cette distinction permet de différencier les réponses réellement générées par le LLM des réponses de repli.
 
 ## 5. Choix techniques
-
+Au départ, nous avions envisagé d'utiliser Mistral pour la génération des réponses. Cependant, afin de maîtriser les coûts liés à l'utilisation de l'API, nous avons retenu NVIDIA NIM et ses modèles Nemotron pour notre système RAG
 ### 5.1. Modèle de langage et fournisseur NVIDIA
 
 Le projet utilise NVIDIA NIM pour accéder au modèle de langage via LangChain.
@@ -355,25 +355,64 @@ Les réponses sont construites à partir des documents récupérés dans la base
 
 ## 11. API FastAPI
 
-Le projet expose également le chatbot à travers une API REST avec FastAPI.
+Le projet expose le chatbot à travers une API REST développée avec FastAPI. Elle permet à une application externe ou à un utilisateur d'envoyer une question et de recevoir une réponse générée à partir du système RAG.
 
-L'endpoint principal est :
+11.1. Lancement de l'API
 
-`/ask`
+Depuis la racine du projet, exécuter :
 
-Il permet de transmettre une question au chatbot et de récupérer une réponse.
+uvicorn api:app --host 0.0.0.0 --port 8000
 
-Pour lancer l'API, utiliser la commande correspondant au module FastAPI du projet. Par exemple, si l'application est déclarée dans `main.py` :
+L'API est alors accessible localement à l'adresse :
 
-```powershell
-uvicorn api:app --reload
-```
+http://localhost:8000
 
-La documentation interactive de l'API est alors accessible à l'adresse :
+La documentation interactive est disponible à l'adresse :
 
-`http://127.0.0.1:8000/docs`
+http://localhost:8000/docs
 
-*Le module et l'objet ASGI doivent correspondre au nom réellement utilisé dans le projet.*
+11.2. Vérification du fonctionnement
+
+Pour vérifier que l'API fonctionne, exécuter :
+
+curl http://localhost:8000/
+
+11.3. Exemple d'appel à l'API avec curl
+
+L'endpoint principal est POST /ask. Il reçoit une question au format JSON.
+
+Exemple de requête :
+
+curl -X POST "http://localhost:8000/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Quels événements sont proposés à Tours ?"}'
+
+11.4. Exemple d'appel avec Python
+
+import requests
+
+url = "http://localhost:8000/ask"
+
+response = requests.post(
+    url,
+    json={"question": "Quels événements sont proposés à Tours ?"}
+)
+
+response.raise_for_status()
+print(response.json())
+
+11.5. Format de la réponse
+
+L'API renvoie un objet JSON contenant :
+
+question : la question envoyée ;
+
+answer : la réponse générée par le chatbot ;
+
+sources : les événements utilisés comme sources, avec leurs informations disponibles (titre, ville, date et adresse).
+
+Ces exemples permettent à un utilisateur tiers de comprendre comment interroger le chatbot depuis un terminal ou une application Python.
+
 
 ## 12. Tests et évaluation
 
@@ -466,10 +505,10 @@ Une nouvelle exécution complète du protocole Ragas a été réalisée le 16 d�
 
 | Métrique Ragas | Scores calculés | Moyenne |
 |---|---:|---:|
-| Faithfulness | 12/20 | 0,8542 |
-| Answer Relevancy | 20/20 | 0,2718 |
-| Context Precision | 11/20 | 0,4715 |
-| Context Recall | 11/20 | 0,8034 |
+| Faithfulness | 11/20 | 0,8978 |
+| Answer Relevancy | 20/20 | 0,2406 |
+| Context Precision | 10/20 | 0,5644|
+| Context Recall | 10/20 | 0,8600 |
 
 Les moyennes sont calculées uniquement sur les questions pour lesquelles les données nécessaires sont disponibles. Une métrique non calculée est laissée vide dans le fichier de résultats et ne doit pas être interprétée comme un score nul.
 
@@ -488,29 +527,29 @@ Métrique Ragas       Score moyen        Nombre de questions évaluées
 
 Faithfulness          0,8978            11/20
 
-Answer Relevancy	  0,2406			20/20
+Answer Relevancy        0,2406			20/20
 
-Context Precision	  0,5644			10/20
+Context Precision	0,5644			10/20
 
 Context Recall        0,8600			10/20
 
 ### 12.4. Analyse des résultats Ragas
 
-**Faithfulness : 0,8542**
+**Faithfulness : 0,8978**
 
 Les réponses évaluées sont globalement fidèles aux informations présentes dans les contextes récupérés. Ce résultat doit être nuancé : la métrique n'a été calculée que pour 12 questions sur 20 et dépend du modèle utilisé comme juge.
 
-**Answer Relevancy : 0,2718**
+**Answer Relevancy : 0,2406**
 
 Il s'agit du principal axe d'amélioration. Les réponses ne sont pas toujours suffisamment pertinentes ou directement adaptées aux questions. Le prompt, la sélection des événements et la formulation des réponses pourront être améliorés.
 
-**Context Precision : 0,4715**
+**Context Precision : 0,5644**
 
 La pertinence des documents récupérés reste perfectible. Certains documents transmis au modèle peuvent être moins utiles pour répondre précisément à la question.
 
 Ce score doit être interprété avec prudence. Pour T18, plusieurs documents correspondent collectivement aux événements attendus, mais la comparaison de chaque contexte avec une référence regroupant plusieurs événements peut pénaliser la métrique.
 
-**Context Recall : 0,8034**
+**Context Recall : 0,8600**
 
 Les contextes récupérés couvrent une part importante des informations attendues pour les questions disposant de références exploitables. Certains événements attendus restent toutefois absents des résultats.
 
@@ -572,7 +611,7 @@ L'image repose sur Python 3.11 et installe les dépendances définies dans requi
 
 Depuis la racine du projet, exécuter :
 
-docker build -t puls-events
+docker build -t puls-events.
 
 ### 13.2. Lancement du conteneur
 
